@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Living Things Castle</title>
+<meta name="claude:search" content="A study website for Unit 1, Living Things, for primary pupils. Pupils walk through a castle with five rooms, one per page of the unit, and learn each question with picture cards, memory tricks, spaced-repetition flashcards and quizzes. Bright illustrated memory-palace style learning game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffdf6,#14191f);--ink:light-dark(#1f2a37,#eef2f6);--soft:light-dark(#5b6675,#a9b4c2);--panel:light-dark(#ffffff,#1e2630);--line:light-dark(#e6e1d3,#2e3946);--c:#2f9e44;--c2:light-dark(#ebfbee,#16301d);--acc:#f59f00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.f{font-family:Fredoka,Nunito,system-ui,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.6vw,36px)}h3{font-size:21px}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.band{padding:clamp(20px,3.5vw,48px) max(4vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+header.top{display:flex;align-items:center;gap:12px;padding:10px max(4vw,16px);background:var(--c);color:#fff;position:sticky;top:0;z-index:5}
+header.top .f{font-size:20px;font-weight:600}
+header.top button{background:#ffffff26;border:0;border-radius:999px;padding:8px 16px;min-height:44px;color:#fff;font-weight:800}
+header.top .sp{flex:1}
+.pill{display:inline-block;background:#ffffff2e;border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px}
+
+/* home */
+.hero{background:linear-gradient(#8fd3ff,#d8f1ff);color:#10324a;text-align:center}
+:root[data-theme=dark] .hero{background:linear-gradient(#0d2740,#1b3d5c);color:#e8f4ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hero{background:linear-gradient(#0d2740,#1b3d5c);color:#e8f4ff}}
+.hero p{max-width:640px;margin:10px auto 0;font-size:18px}
+.castle{width:100%;max-width:900px;display:block;margin:14px auto 0}
+.castle .tw{cursor:pointer}.castle .tw:hover .roof{filter:brightness(1.12)}
+.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px}
+.door{border:0;border-radius:22px 22px 14px 14px;padding:18px;text-align:left;color:#fff;min-height:150px;display:flex;flex-direction:column;gap:6px;position:relative}
+.door .n{font:700 15px Fredoka,sans-serif;opacity:.9}
+.door .t{font:600 22px/1.1 Fredoka,sans-serif}
+.door .s{font-size:15px;opacity:.95;margin-top:auto}
+.door[disabled]{filter:grayscale(.55);opacity:.7;cursor:default}
+.bar{height:10px;border-radius:9px;background:#ffffff40;overflow:hidden}.bar i{display:block;height:100%;background:#fff;border-radius:9px}
+
+/* room */
+.roomhead{background:var(--c2)}
+.rh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;align-items:center}
+@media(max-width:760px){.rh{grid-template-columns:1fr}}
+.rh p{color:var(--soft);margin:10px 0 0}
+.scene{width:100%;border-radius:24px;display:block;background:#d8f1ff}
+.scene .loc{cursor:pointer}
+.scene .loc text{font:700 17px Fredoka,sans-serif;fill:#1f2a37}
+.scene .loc>rect{fill:#fff;stroke:var(--c);stroke-width:2.5}
+.scene .loc:hover>rect{fill:#fff3bf}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.tabs button{border:2px solid var(--c);background:var(--panel);border-radius:999px;padding:8px 18px;min-height:46px;font-weight:800;color:var(--c)}
+.tabs button[aria-selected=true]{background:var(--c);color:#fff}
+.lead{color:var(--soft);margin:4px 0 18px}
+
+/* explore */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.qc{background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px;transition:border-color .2s}
+.qc.hl{border-color:var(--acc);box-shadow:0 0 0 4px #f59f0033}
+.qc .row{display:flex;gap:12px;align-items:flex-start}
+.qc .num{flex:none;width:38px;height:38px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font:700 18px Fredoka,sans-serif}
+.qc .q{font:600 19px/1.25 Fredoka,sans-serif}
+.qc svg.ic{flex:none;width:64px;height:64px;margin-left:auto}
+.ans{background:var(--c2);border:2px dashed var(--c);border-radius:16px;padding:12px 14px}
+.ans ul{margin:0;padding-left:20px}
+.ans small{display:block;color:var(--soft);margin-top:6px;font-size:14px}
+.qc .acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:0;border-radius:999px;padding:10px 18px;min-height:44px;font-weight:800;background:var(--c);color:#fff}
+.btn.ghost{background:transparent;color:var(--c);border:2px solid var(--c)}
+.btn.big{font-size:18px;padding:12px 24px}
+.hide{display:none!important}
+
+/* tricks */
+.tk{background:var(--panel);border-radius:22px;padding:20px;border:2px solid var(--line)}
+.tk .em{font-size:40px;line-height:1}
+.tk h3{margin:8px 0 6px}
+.tk p{margin:0}
+.mn{font:700 24px/1.2 Fredoka,sans-serif;color:var(--c);margin:6px 0}
+.mn b{color:var(--acc);font-size:1.15em}
+.tk .from{font-size:14px;color:var(--soft);margin-top:8px}
+
+/* flashcards */
+.fcwrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:760px){.fcwrap{grid-template-columns:1fr}}
+.card3{perspective:1200px;height:300px}
+.card3 .in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d;cursor:pointer}
+.card3.flip .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:26px;padding:24px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px}
+.face.fr{background:var(--c);color:#fff}
+.face.bk{background:var(--panel);border:3px solid var(--c);transform:rotateY(180deg);overflow:auto}
+.face .q{font:600 clamp(20px,2.6vw,26px)/1.25 Fredoka,sans-serif}
+.face .tap{font-size:14px;opacity:.85}
+.face ul{text-align:left;margin:0;padding-left:20px}
+.rate{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.rate button{flex:1;border:0;border-radius:18px;padding:12px;min-height:56px;font-weight:800;color:#fff}
+.boxes{background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:18px}
+.boxes .b{display:flex;align-items:center;gap:10px;margin:10px 0}
+.boxes .b span{width:118px;font-weight:800}
+.boxes .b .track{flex:1;height:18px;border-radius:9px;background:var(--line);overflow:hidden}
+.boxes .b .track i{display:block;height:100%}
+.boxes p{color:var(--soft);font-size:15px;margin:8px 0 0}
+
+/* quiz */
+.qz{background:var(--panel);border:2px solid var(--line);border-radius:24px;padding:22px;max-width:760px}
+.qz .prog{display:flex;gap:6px;margin-bottom:16px}.qz .prog i{flex:1;height:8px;border-radius:4px;background:var(--line)}.qz .prog i.on{background:var(--c)}
+.qz .qq{font:600 22px/1.3 Fredoka,sans-serif;margin-bottom:14px}
+.opts{display:grid;gap:10px}
+.opt{border:2px solid var(--line);background:var(--bg);border-radius:16px;padding:12px 16px;min-height:52px;text-align:left;font-weight:700}
+.opt:hover:not([disabled]){border-color:var(--c)}
+.opt.ok{background:#d3f9d8;border-color:#2f9e44;color:#1b4d26}
+.opt.no{background:#ffe3e3;border-color:#e03131;color:#7a1414}
+.sort{display:grid;gap:10px}
+.sort .it{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:2px solid var(--line);border-radius:16px;padding:10px 14px}
+.sort .it b{flex:1;min-width:110px;font-size:18px}
+.sort .it button{border:2px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:800}
+.sort .it button.sel{background:var(--c);color:#fff;border-color:var(--c)}
+.sort .it.ok{border-color:#2f9e44;background:#d3f9d822}.sort .it.no{border-color:#e03131;background:#ffe3e322}
+.fb{margin-top:14px;padding:12px 14px;border-radius:14px;font-weight:700}
+.fb.ok{background:#d3f9d8;color:#1b4d26}.fb.no{background:#ffe3e3;color:#7a1414}
+.result{text-align:center}
+.stars{font-size:54px;letter-spacing:6px}
+.gap{display:inline-block;min-width:90px;border-bottom:3px solid var(--c);text-align:center;color:var(--c)}
+footer{color:var(--soft);font-size:14px;text-align:center;padding:24px 16px 40px}
+.door.exam{background:linear-gradient(135deg,#f08c00,#b8860b)}
+.walk{padding-top:0}.walk .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.walk a{color:var(--c);font-weight:800;text-decoration:none;border:2px solid var(--c);border-radius:999px;padding:10px 18px}
+.scene .loc:focus-visible>rect{stroke:#f59f00;stroke-width:4}
+.qz .from{color:#fff;margin-bottom:10px}
+.hint{color:var(--soft);margin:0 0 10px}
+.line{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:12px;margin:0 0 12px;border:2px dashed var(--c);border-radius:16px;min-height:60px;counter-reset:s}
+.line li{counter-increment:s;background:var(--c2);border-radius:999px;padding:8px 14px;font-weight:800}
+.line li::before{content:counter(s) ". "}
+.line li.empty::before{content:""}.line li.empty{background:none;color:var(--soft)}
+.line li.ok{background:#d3f9d8;color:#1b4d26}.line li.no{background:#ffe3e3;color:#7a1414}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.chip{border:2px solid var(--c);background:var(--panel);color:var(--c);border-radius:999px;padding:10px 16px;min-height:46px;font-weight:800}
+.chip[disabled]{opacity:.3}
+#pname{font:inherit;font-size:20px;width:100%;max-width:420px;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.btn[disabled]{opacity:.45;cursor:default}
+a.btn{display:inline-block;text-decoration:none}
+.diploma{max-width:720px;margin:0 auto;text-align:center;background:#fffbea;color:#3b2f0b;border:10px double #b8860b;border-radius:18px;padding:clamp(20px,4vw,44px)}
+.diploma .seal{font-size:60px}.diploma .dk{font:600 18px Fredoka,sans-serif;color:#b8860b;margin:0}
+.diploma h2{font-size:clamp(30px,5vw,44px);color:#7a5a00;margin:4px 0 14px}
+.diploma .who{font:700 clamp(28px,4.5vw,40px) Fredoka,sans-serif;color:#d6336c;border-bottom:3px solid #b8860b;display:inline-block;padding:0 20px 4px;margin:4px 0 14px}
+.diploma .dt{color:#7a5a00;font-weight:800}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top" id="top">
+  <button id="homeBtn" aria-label="Back to the castle map">🏰 Castle</button>
+  <span class="f" id="topTitle">Living Things Castle</span>
+  <span class="sp"></span>
+  <span class="pill" id="topStars">⭐ 0</span>
+</header>
+<main id="app"></main>
+<footer>Unit 1 · Living Things · Questions and answers from the class worksheet. Your progress is saved only in this browser.</footer>
+
+<script>
+{
+/* ---------- content: exact text from the worksheet ---------- */
+const ROOMS=[
+{id:'garden',n:1,name:'The Garden of Life',sub:'Page 1 · Life processes',color:'#2f9e44',soft:['#ebfbee','#16301d'],open:true,
+ intro:'Walk through the garden. Every creature keeps one answer for you: the rabbit, the sunflower, the chameleon and the duck family.',
+ qs:[
+  {q:'What are the three life processes that all living things carry out?',a:'<b>Nutrition</b>, <b>sensitivity</b> and <b>reproduction</b>.',ic:'sprout',t:'Nice Snakes Run: N, S, R.'},
+  {q:'What is nutrition?',a:'Nutrition is the process through which living things obtain <b>raw materials</b> and <b>energy</b> from food.',ic:'rabbit',t:'The rabbit carries two backpacks: raw materials and energy.'},
+  {q:'What is photosynthesis?',a:'Photosynthesis is the process through which <b>plants make their own food</b> using <b>energy from sunlight</b>.',ic:'sun',t:'Photo = light, synthesis = make.'},
+  {q:'What is sensitivity?',a:'Sensitivity is the process through which living things <b>detect</b> and <b>respond</b> to changes in their environment.',ic:'cham',t:'The chameleon: detect and respond!'},
+  {q:'What is reproduction?',a:'Reproduction is the process through which living things produce <b>offspring</b>.',note:'offspring = crías',ic:'duck',t:'Offspring are the babies: the ducklings.'},
+  {q:'What is the difference between oviparous and viviparous animals?',a:'<ul><li><b>Oviparous</b> animals <b>lay eggs</b>. (e.g. chickens, turtles)</li><li><b>Viviparous</b> animals <b>give birth to live young</b>. (e.g. dogs, horses)</li></ul>',ic:'egg',t:'OVI = oval egg. VIVI = born alive.'}
+ ],
+ tricks:[
+  {em:'🐍',h:'The three life processes',mn:'<b>N</b>ice <b>S</b>nakes <b>R</b>un!',p:'<b>N</b>utrition, <b>S</b>ensitivity, <b>R</b>eproduction. The same order as on your worksheet.',q:1},
+  {em:'📖',h:'The garden story',mn:'Eat · Notice · Babies',p:'The rabbit <b>eats</b> (nutrition). The chameleon <b>notices</b> (sensitivity). The duck has <b>babies</b> (reproduction).',q:1},
+  {em:'🎒',h:'Nutrition',mn:'Two backpacks',p:'The rabbit eats a carrot and fills two backpacks: <b>raw materials</b> and <b>energy</b>. Both come <b>from food</b>.',q:2},
+  {em:'☀️',h:'Photosynthesis',mn:'<b>Photo</b> = light · <b>synthesis</b> = make',p:'Photosynthesis means "making with light": plants make their own food using energy from sunlight.',q:3},
+  {em:'🦎',h:'Sensitivity',mn:'<b>Detect</b> and <b>respond</b>!',p:'The chameleon\'s big eyes <b>detect</b> a change, then it <b>responds</b>. Changes in its environment.',q:4},
+  {em:'🐣',h:'Reproduction',mn:'Offspring = crías',p:'Living things produce <b>offspring</b>, like the duck and her ducklings.',q:5},
+  {em:'🥚',h:'Oviparous',mn:'<b>OVI</b> = <b>OV</b>al egg',p:'Oviparous animals <b>lay eggs</b>: chickens, turtles.',q:6},
+  {em:'🐶',h:'Viviparous',mn:'<b>VIVI</b> = born ali<b>VE</b>',p:'Viviparous animals <b>give birth to live young</b>: dogs, horses.',q:6}
+ ],
+ quiz:[
+  {k:'mc',q:'What are the three life processes that all living things carry out?',o:['Nutrition, sensitivity and reproduction','Nutrition, photosynthesis and sensitivity','Photosynthesis, reproduction and offspring'],a:0,why:'Nice Snakes Run: Nutrition, Sensitivity, Reproduction.'},
+  {k:'gap',q:'Nutrition is the process through which living things obtain raw materials and ___ from food.',o:['energy','sunlight','offspring'],a:0,why:'The rabbit\'s two backpacks: raw materials and energy.'},
+  {k:'mc',q:'Plants make their own food using energy from sunlight. What is this process called?',o:['Sensitivity','Photosynthesis','Reproduction'],a:1,why:'Photo = light, synthesis = make.'},
+  {k:'gap',q:'Sensitivity is the process through which living things ___ and respond to changes in their environment.',o:['eat','detect','lay eggs'],a:1,why:'The chameleon: detect and respond!'},
+  {k:'gap',q:'Reproduction is the process through which living things produce ___.',o:['food','energy','offspring'],a:2,why:'Offspring = crías.'},
+  {k:'sort',q:'Oviparous or viviparous? Choose for each animal.',cats:['Oviparous','Viviparous'],items:[['Chickens',0],['Dogs',1],['Turtles',0],['Horses',1]],why:'OVI = oval egg (chickens, turtles). VIVI = born alive (dogs, horses).'},
+  {k:'mc',q:'True or false? Viviparous animals lay eggs.',o:['True','False'],a:1,why:'Viviparous animals give birth to live young. Oviparous animals lay eggs.'}
+ ]},
+{id:'lab',n:2,name:'The Cell Lab',sub:'Page 2 · Cells',color:'#1c7ed6',soft:['#e7f5ff','#132a40'],open:true,
+ intro:'Step into the lab. The microscope, the cells on the bench and the posters on the wall each keep one answer.',
+ sc:{wall:'#d0ebff',floor:'#a5b4c4',deco:'<rect x="0" y="262" width="640" height="12" fill="#7d8a99"/><rect x="250" y="160" width="140" height="10" rx="4" fill="#ffffff88"/>',items:[['cell',1,'What is a cell?'],['cycle',3,'Life processes'],['unicell',4,'One or many cells'],['micro',2,'Microscope'],['cell',5,'Animal cell parts'],['plantcell',6,'Plant cell']]},
+ qs:[
+  {q:'What is a cell?',a:'A cell is the <b>basic unit of life</b>. All living things are made up of cells.',ic:'cell',t:'A cell is the LEGO brick of life.'},
+  {q:'What instrument do we use to observe very small cells?',a:'We use a <b>microscope</b>.',ic:'micro',t:'Micro = very small, scope = look.'},
+  {q:'What are the three life processes of cells?',a:'The three life processes of cells are <b>nutrition</b>, <b>sensitivity</b> and <b>reproduction</b>.',ic:'cycle',t:'Nice Snakes Run again!'},
+  {q:'What is the difference between unicellular and multicellular organisms?',a:'<ul><li><b>Unicellular</b> organisms are made up of <b>only one cell</b>.</li><li><b>Multicellular</b> organisms are made up of <b>more than one cell</b>.</li></ul>',ic:'unicell',t:'UNI-corn has one horn: one cell. MULTI = many.'},
+  {q:'What are the main parts of an animal cell?',a:'The main parts of an animal cell are: the <b>nucleus</b>, <b>cytoplasm</b>, <b>organelles</b> and the <b>cell membrane</b>.',ic:'cell',t:'Nice Cats Only Meow: Nucleus, Cytoplasm, Organelles, Membrane.'},
+  {q:'What are the main differences between animal and plant cells?',a:'<ul><li><b>Plant cells</b> usually are <b>bigger</b> and have a <b>more regular shape</b>.</li><li><b>Plant cells</b> have a <b>cell wall</b> and can contain <b>chloroplasts</b>.</li><li><b>Animal cells</b> do not have a cell wall or chloroplasts.</li></ul>',ic:'plantcell',t:'Plants wear a Wall and Green Coats.'}
+ ],
+ tricks:[
+  {em:'🧱',h:'What is a cell?',mn:'The LEGO brick of life',p:'A cell is the <b>basic unit of life</b>. Every living thing is built from cells, like a LEGO model is built from bricks.',q:1},
+  {em:'🔬',h:'Microscope',mn:'<b>Micro</b> = very small · <b>scope</b> = look',p:'We use a microscope to look at very small cells.',q:2},
+  {em:'🐍',h:'Life processes of cells',mn:'<b>N</b>ice <b>S</b>nakes <b>R</b>un again!',p:'Cells carry out the same three life processes as all living things: <b>N</b>utrition, <b>S</b>ensitivity, <b>R</b>eproduction.',q:3},
+  {em:'🦄',h:'Unicellular / multicellular',mn:'<b>UNI</b>-corn = one horn',p:'<b>Uni</b>cellular = only one cell. <b>Multi</b>cellular = more than one cell.',q:4},
+  {em:'🐱',h:'Parts of an animal cell',mn:'<b>N</b>ice <b>C</b>ats <b>O</b>nly <b>M</b>eow',p:'<b>N</b>ucleus, <b>C</b>ytoplasm, <b>O</b>rganelles, cell <b>M</b>embrane.',q:5},
+  {em:'🍳',h:'The fried egg cell',mn:'Yolk · white · edge',p:'Picture an animal cell as a fried egg: the yolk is the <b>nucleus</b>, the white is the <b>cytoplasm</b>, the edge is the <b>cell membrane</b> and little bits inside are <b>organelles</b>.',q:5},
+  {em:'💚',h:'Plant cells',mn:'Plants wear a <b>W</b>all and <b>G</b>reen coats',p:'Plant cells have a <b>cell wall</b> and can contain <b>chloroplasts</b> (green). Like bricks, they are usually <b>bigger</b> with a <b>more regular shape</b>.',q:6},
+  {em:'🎈',h:'Animal cells',mn:'A balloon: no wall, no green',p:'Animal cells do <b>not</b> have a cell wall or chloroplasts.',q:6}
+ ],
+ quiz:[
+  {k:'mc',q:'What is a cell?',o:['The basic unit of life','An instrument to see small things','A group of organs'],a:0,why:'A cell is the basic unit of life. All living things are made up of cells.'},
+  {k:'mc',q:'What instrument do we use to observe very small cells?',o:['A microscope','A thermometer','A telescope'],a:0,why:'Micro = very small, scope = look.'},
+  {k:'gap',q:'The three life processes of cells are nutrition, sensitivity and ___.',o:['photosynthesis','reproduction','organelles'],a:1,why:'Nice Snakes Run: Nutrition, Sensitivity, Reproduction.'},
+  {k:'gap',q:'Unicellular organisms are made up of only ___ cell.',o:['one','two','more than one'],a:0,why:'UNI-corn has one horn: one cell.'},
+  {k:'mc',q:'What are the main parts of an animal cell?',o:['Nucleus, cytoplasm, organelles and cell membrane','Nucleus, cell wall, chloroplasts and cytoplasm','Cell, tissue, organ and system'],a:0,why:'Nice Cats Only Meow: Nucleus, Cytoplasm, Organelles, Membrane.'},
+  {k:'sort',q:'Animal cell or plant cell? Choose for each sentence.',cats:['Animal cell','Plant cell'],items:[['Has a cell wall',1],['Can contain chloroplasts',1],['No cell wall or chloroplasts',0],['Usually bigger, more regular shape',1]],why:'Plants wear a Wall and Green coats (chloroplasts). Animal cells have neither.'},
+  {k:'mc',q:'True or false? All living things are made up of cells.',o:['True','False'],a:0,why:'A cell is the basic unit of life. All living things are made up of cells.'}
+ ]},
+{id:'tower',n:3,name:'The Tower of Organisation',sub:'Page 3 · Levels of organisation',color:'#e8590c',soft:['#fff4e6','#3a2212'],open:true,
+ intro:'Climb the tower step by step, from the simplest level to the most complex. The muscly climber shows you the way.',
+ sc:{wall:'#ffe8cc',floor:'#d9a36b',deco:'<g stroke="#f5c79a" stroke-width="2">'+[40,80,120,160,200,240].map(y=>`<path d="M0 ${y}H640"/>`).join('')+'</g>',items:[['stairs',1,'Five levels'],['tissue',2,'Tissue'],['heart',3,'Organ'],['body',4,'System'],['muscle',5,'Muscular example']]},
+ qs:[
+  {q:'What are the five levels of organisation from the simplest to the most complex?',a:'The five levels are: <b>cell → tissue → organ → system → organism</b>.',ic:'stairs',t:'Cute Turtles Often Sing Opera.'},
+  {q:'What is a tissue?',a:'A <b>tissue</b> is a group of <b>similar cells</b> with the <b>same function</b>.',ic:'tissue',t:'A team of similar cells.'},
+  {q:'What is an organ?',a:'An <b>organ</b> is a group of <b>various tissues</b> that work together to perform a <b>common function</b>.',ic:'heart',t:'A team of tissues, like the heart.'},
+  {q:'What is a system?',a:'A <b>system</b> is made up of <b>several organs</b> that work together to perform a <b>common function</b>.',ic:'body',t:'A team of organs.'},
+  {q:'Explain the levels of organisation using the muscular system as an example.',a:'<b>Muscle cell → muscle tissue → muscle (organ) → muscular system → human (organism)</b>.',ic:'muscle',t:'The muscly climber goes up the tower.'}
+ ],
+ tricks:[
+  {em:'🐢',h:'The five levels in order',mn:'<b>C</b>ute <b>T</b>urtles <b>O</b>ften <b>S</b>ing <b>O</b>pera',p:'<b>C</b>ell → <b>T</b>issue → <b>O</b>rgan → <b>S</b>ystem → <b>O</b>rganism. From the simplest to the most complex.',q:1},
+  {em:'🪜',h:'Climb the tower',mn:'Step 1 is the smallest',p:'The cell is the bottom step. Every step up is bigger and more complex, until you reach the whole organism at the top.',q:1},
+  {em:'👥',h:'Tissue',mn:'A team of <b>similar cells</b>',p:'A tissue is a group of similar cells with the same function.',q:2},
+  {em:'🫀',h:'Organ',mn:'A team of <b>tissues</b>',p:'An organ is a group of various tissues that work together to perform a common function.',q:3},
+  {em:'🫁',h:'System',mn:'A team of <b>organs</b>',p:'A system is made up of several organs that work together to perform a common function.',q:4},
+  {em:'💪',h:'The muscly climber',mn:'Muscle cell → … → human',p:'Muscle cell → muscle tissue → muscle (organ) → muscular system → human (organism).',q:5}
+ ],
+ quiz:[
+  {k:'order',q:'Put the five levels of organisation in order, from the simplest to the most complex.',items:['Cell','Tissue','Organ','System','Organism'],why:'Cute Turtles Often Sing Opera: Cell, Tissue, Organ, System, Organism.'},
+  {k:'mc',q:'A group of similar cells with the same function is…',o:['a tissue','an organ','a system'],a:0,why:'Tissue = a team of similar cells.'},
+  {k:'mc',q:'A group of various tissues that work together to perform a common function is…',o:['a cell','an organ','an organism'],a:1,why:'Organ = a team of tissues.'},
+  {k:'gap',q:'A system is made up of several ___ that work together to perform a common function.',o:['organs','cells','organisms'],a:0,why:'System = a team of organs.'},
+  {k:'order',q:'Put the muscular system example in order.',items:['Muscle cell','Muscle tissue','Muscle (organ)','Muscular system','Human (organism)'],why:'The muscly climber: muscle cell → muscle tissue → muscle → muscular system → human.'},
+  {k:'mc',q:'True or false? The organism is the simplest level.',o:['True','False'],a:1,why:'The cell is the simplest level. The organism is the most complex.'}
+ ]},
+{id:'kingdoms',n:4,name:'The Hall of Kingdoms',sub:'Page 4 · The five kingdoms',color:'#7048e8',soft:['#f3f0ff','#241a45'],open:true,
+ intro:'Five kings sit in this hall: the lion, the sunflower, the mushroom, the water creatures and the tiny bacteria. The crown keeps the list of all five.',
+ sc:{wall:'#e5dbff',floor:'#9775fa',deco:'<g fill="#d0bfff">'+[60,180,300,420,540].map(x=>`<path d="M${x} 0h40v70l-20-14-20 14z"/>`).join('')+'</g>',items:[['crown',1,'Five kingdoms'],['lion',2,'Animals'],['flower',3,'Plants'],['mushroom',4,'Fungi'],['protist',5,'Protozoa & algae'],['bacteria',6,'Bacteria']]},
+ qs:[
+  {num:35,q:'What are the five kingdoms of living things?',a:'The five kingdoms are: <b>animals</b>, <b>plants</b>, <b>fungi</b>, <b>protoctists</b> and <b>bacteria</b>.',ic:'crown',t:'All Pupils Find Purple Bananas.'},
+  {num:36,q:'What are the main characteristics of the animal kingdom?',a:'<ul><li>Animals are <b>multicellular</b>.</li><li>They are <b>heterotrophs</b>: they feed on other living things.</li><li>Most animals <b>can move about</b>.</li><li>They <b>respond to changes</b> in their environment.</li></ul>',ic:'lion',t:'The lion eats others (hetero) and moves about.'},
+  {num:37,q:'What are the main characteristics of the plant kingdom?',a:'<ul><li>Plants are <b>multicellular</b>.</li><li>They are <b>autotrophs</b>: they make their own food through photosynthesis.</li><li>They <b>cannot move about</b>.</li><li>They <b>respond to changes</b> in their environment.</li></ul>',ic:'flower',t:'AUTO = makes its own food by itself.'},
+  {num:38,q:'What are the main characteristics of the fungi kingdom? Give three examples.',a:'<ul><li>Fungi can be <b>unicellular or multicellular</b>.</li><li>They are <b>heterotrophs</b>.</li><li>They <b>cannot move about</b>.</li></ul><b>Examples:</b> mushrooms, mould and yeast.',ic:'mushroom',t:'Mushrooms, Mould, Yeast: Mmm-Yummy bread!'},
+  {num:39,q:'What is the difference between protozoa and algae?',a:'<ul><li><b>Protozoa</b> are <b>unicellular</b> and <b>aquatic</b>. They <b>feed on other living things</b>.</li><li><b>Algae</b> can be <b>unicellular or multicellular</b>. They are <b>aquatic</b> and <b>make their own food</b>.</li></ul>',ic:'protist',t:'Protozoa = Predators. Algae make their own food.'},
+  {num:40,q:'What are the main characteristics of the bacteria kingdom?',a:'<ul><li>Bacteria are <b>unicellular</b>.</li><li>They are <b>very small and simple</b> living things.</li><li>They can be <b>autotrophs or heterotrophs</b>.</li><li>They can live in <b>almost all environments</b>.</li></ul>',ic:'bacteria',t:'The 4 S\'s: Single cell, Small & Simple, Self or other food, Survive everywhere.'}
+ ],
+ tricks:[
+  {em:'🍌',h:'The five kingdoms',mn:'<b>A</b>ll <b>P</b>upils <b>F</b>ind <b>P</b>urple <b>B</b>ananas',p:'<b>A</b>nimals, <b>P</b>lants, <b>F</b>ungi, <b>P</b>rotoctists, <b>B</b>acteria.',q:1},
+  {em:'🍽️',h:'Heterotroph',mn:'<b>HETERO</b> = other',p:'Heterotrophs <b>feed on other living things</b>: animals and fungi.',q:2},
+  {em:'🌞',h:'Autotroph',mn:'<b>AUTO</b> = by itself',p:'Autotrophs <b>make their own food</b>. Plants do it through photosynthesis.',q:3},
+  {em:'🪞',h:'Animals vs plants: mirror twins',mn:'Same, same, different, different',p:'Both are <b>multicellular</b> and both <b>respond to changes</b>. But animals are heterotrophs and most can move about; plants are autotrophs and cannot move about.',q:2},
+  {em:'🍞',h:'Fungi examples',mn:'<b>M</b>ushrooms, <b>M</b>ould, <b>Y</b>east → <b>M</b>mm-<b>Y</b>ummy!',p:'Fungi can be unicellular or multicellular, are heterotrophs and cannot move about.',q:4},
+  {em:'💧',h:'Protozoa vs algae',mn:'<b>P</b>rotozoa = <b>P</b>redators',p:'Both are <b>aquatic</b>. Protozoa are unicellular and feed on other living things. Algae can be unicellular or multicellular and make their own food.',q:5},
+  {em:'🦠',h:'Bacteria',mn:'The 4 <b>S</b>\'s',p:'<b>S</b>ingle cell (unicellular) · <b>S</b>mall and <b>S</b>imple · <b>S</b>elf-feeders or not (autotrophs or heterotrophs) · <b>S</b>urvive almost everywhere.',q:6}
+ ],
+ quiz:[
+  {k:'mc',q:'What are the five kingdoms of living things?',o:['Animals, plants, fungi, protoctists and bacteria','Animals, plants, mushrooms, mould and yeast','Cells, tissues, organs, systems and organisms'],a:0,why:'All Pupils Find Purple Bananas.'},
+  {k:'gap',q:'Animals are heterotrophs: they ___ other living things.',o:['feed on','make','are made of'],a:0,why:'HETERO = other: they feed on other living things.'},
+  {k:'sort',q:'Autotroph or heterotroph?',cats:['Autotroph','Heterotroph'],items:[['Animals',1],['Plants',0],['Fungi',1]],why:'Plants make their own food (auto). Animals and fungi feed on others (hetero).'},
+  {k:'mc',q:'Which are three examples of fungi?',o:['Mushrooms, mould and yeast','Mushrooms, algae and bacteria','Yeast, protozoa and plants'],a:0,why:'Mmm-Yummy: Mushrooms, Mould, Yeast.'},
+  {k:'sort',q:'Protozoa or algae?',cats:['Protozoa','Algae'],items:[['Unicellular; feed on other living things',0],['Can be unicellular or multicellular',1],['Aquatic and make their own food',1]],why:'Protozoa = Predators. Algae make their own food.'},
+  {k:'mc',q:'Which kingdom is unicellular, very small and simple, and can live in almost all environments?',o:['Bacteria','Plants','Animals'],a:0,why:'The 4 S\'s of bacteria.'},
+  {k:'mc',q:'True or false? Plants can move about.',o:['True','False'],a:1,why:'Plants cannot move about. Most animals can.'}
+ ]},
+{id:'scientist',n:5,name:'The Scientist\'s Corner',sub:'Page 5 · Think like a scientist',color:'#d6336c',soft:['#fff0f6','#3a1426'],open:true,
+ intro:'Six cases are pinned on the board. Solve each one like a detective. Stuck? Press the clue to visit the room where you learnt it.',
+ sc:{wall:'#ffdeeb',floor:'#c69c6d',deco:'<rect x="30" y="20" width="580" height="250" rx="14" fill="#e3b58a" stroke="#a9744a" stroke-width="6"/>',items:[['leaf',1,'Case 1'],['bear',2,'Case 2'],['flytrap',3,'Case 3'],['divide',4,'Case 4'],['plantcell',5,'Case 5'],['elephant',6,'Case 6']]},
+ qs:[
+  {q:'Why are plants green?',a:'Because they have <b>chloroplasts</b>.',ic:'leaf',t:'Green coats = chloroplasts.',clue:['lab',6]},
+  {q:'A bear eats fish, meat and plants. What type of animal is it? Explain your answer.',a:'It\'s an <b>omnivore</b> because it eats <b>both plants and animals</b>.',ic:'bear',t:'OMNI = all: it eats plants and animals.',clue:['garden',2]},
+  {q:'A Venus flytrap closes its leaves when a fly lands on them. Which life process is it carrying out?',a:'<b>Sensitivity</b> and <b>nutrition</b>.',ic:'flytrap',t:'It detects the fly (sensitivity) and eats it (nutrition).',clue:['garden',4]},
+  {q:'A cell divides into two new cells. Which life process is it carrying out?',a:'<b>Reproduction</b>.',ic:'divide',t:'New cells are offspring: reproduction.',clue:['lab',3]},
+  {q:'A cell has a cell wall and chloroplasts. Is it an animal or a plant cell?',a:'It\'s a <b>plant cell</b>.',ic:'plantcell',t:'Plants wear a Wall and Green coats.',clue:['lab',6]},
+  {q:'Is an elephant bigger than a mouse because it has more cells or because its cells are bigger?',a:'Because it has got <b>more cells</b>.',ic:'elephant',t:'More cells, not bigger cells!',clue:['lab',4]}
+ ],
+ tricks:[
+  {em:'🕵️',h:'How to solve a case',mn:'Read · Think · Link',p:'Read the case, think which room it belongs to, and link it to a memory trick you already know.',q:1},
+  {em:'💚',h:'Case 1 · Green plants',mn:'Green coats = chloroplasts',p:'Plants are green because they have chloroplasts.',q:1},
+  {em:'🐻',h:'Case 2 · The bear',mn:'<b>OMNI</b> = all',p:'The bear eats fish, meat and plants: it\'s an omnivore because it eats both plants and animals.',q:2},
+  {em:'🪰',h:'Case 3 · The Venus flytrap',mn:'Detect + eat',p:'It <b>detects</b> the fly and closes (sensitivity) and then feeds on it (nutrition).',q:3},
+  {em:'➗',h:'Case 4 · A cell divides',mn:'1 cell → 2 cells = offspring',p:'Making new cells is reproduction.',q:4},
+  {em:'🧱',h:'Case 5 · Wall + chloroplasts',mn:'Wall + green = plant',p:'A cell with a cell wall and chloroplasts is a plant cell.',q:5},
+  {em:'🐘',h:'Case 6 · Elephant and mouse',mn:'More bricks, not bigger bricks',p:'A big LEGO model has more bricks. The elephant is bigger because it has got more cells.',q:6}
+ ],
+ quiz:[
+  {k:'mc',q:'Why are plants green?',o:['Because they have chloroplasts','Because they have a nucleus','Because they can move about'],a:0,why:'Green coats = chloroplasts.'},
+  {k:'mc',q:'A bear eats fish, meat and plants. What type of animal is it?',o:['An omnivore, because it eats both plants and animals','An autotroph, because it makes its own food','An oviparous animal, because it lays eggs'],a:0,why:'OMNI = all: plants and animals.'},
+  {k:'mc',q:'A Venus flytrap closes its leaves when a fly lands on them. Which life process is it carrying out?',o:['Sensitivity and nutrition','Only reproduction','Only photosynthesis'],a:0,why:'It detects the fly (sensitivity) and eats it (nutrition).'},
+  {k:'mc',q:'A cell divides into two new cells. Which life process is it carrying out?',o:['Nutrition','Sensitivity','Reproduction'],a:2,why:'New cells are offspring: reproduction.'},
+  {k:'mc',q:'A cell has a cell wall and chloroplasts. Is it an animal or a plant cell?',o:['An animal cell','A plant cell'],a:1,why:'Plants wear a Wall and Green coats.'},
+  {k:'mc',q:'Is an elephant bigger than a mouse because it has more cells or because its cells are bigger?',o:['Because it has got more cells','Because its cells are bigger'],a:0,why:'More bricks, not bigger bricks!'}
+ ]}
+];
+
+/* ---------- small icons ---------- */
+const IC={
+ cell:'<svg class="ic" viewBox="0 0 64 64"><ellipse cx="32" cy="32" rx="28" ry="24" fill="#ffe3e3" stroke="#c92a2a" stroke-width="3"/><circle cx="30" cy="30" r="9" fill="#da77f2" stroke="#862e9c" stroke-width="2"/><ellipse cx="46" cy="40" rx="5" ry="3" fill="#ffa8a8"/><ellipse cx="16" cy="40" rx="4" ry="3" fill="#ffa8a8"/><circle cx="44" cy="20" r="2.5" fill="#fa5252"/><circle cx="18" cy="22" r="2" fill="#fa5252"/><circle cx="36" cy="48" r="2" fill="#fa5252"/></svg>',
+ micro:'<svg class="ic" viewBox="0 0 64 64"><path d="M12 59h40" stroke="#495057" stroke-width="5" stroke-linecap="round"/><path d="M44 57c0-14-6-22-14-25" stroke="#495057" stroke-width="5" fill="none"/><rect x="19" y="4" width="11" height="30" rx="3" transform="rotate(-25 25 19)" fill="#1c7ed6"/><rect x="16" y="38" width="24" height="5" rx="2" fill="#495057"/><circle cx="38" cy="29" r="4" fill="#adb5bd"/></svg>',
+ cycle:'<svg class="ic" viewBox="0 0 64 64"><path d="M32 6a26 26 0 1 1-24 16" fill="none" stroke="#1c7ed6" stroke-width="4" stroke-dasharray="7 5"/><path d="M2 18l7 8 7-9z" fill="#1c7ed6"/><circle cx="32" cy="32" r="13" fill="#e7f5ff" stroke="#1c7ed6" stroke-width="3"/><circle cx="32" cy="32" r="5" fill="#1c7ed6"/></svg>',
+ unicell:'<svg class="ic" viewBox="0 0 64 64"><ellipse cx="32" cy="32" rx="22" ry="12" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="3"/><circle cx="27" cy="31" r="4.5" fill="#2b8a3e"/><circle cx="41" cy="34" r="2" fill="#69db7c"/><path d="M10 32c-3-5-6 0-8-5M54 32c3 5 6 0 8 5" stroke="#2b8a3e" stroke-width="2.5" fill="none"/></svg>',
+ plantcell:'<svg class="ic" viewBox="0 0 64 64"><rect x="6" y="8" width="52" height="48" rx="4" fill="#b2f2bb" stroke="#2b8a3e" stroke-width="4"/><rect x="11" y="13" width="42" height="38" rx="2" fill="none" stroke="#69db7c" stroke-width="2"/><circle cx="34" cy="31" r="8" fill="#ffe066" stroke="#e67700" stroke-width="2"/><g fill="#2f9e44"><ellipse cx="19" cy="21" rx="5" ry="3"/><ellipse cx="47" cy="44" rx="5" ry="3"/><ellipse cx="19" cy="44" rx="5" ry="3"/><ellipse cx="47" cy="20" rx="4" ry="3"/></g></svg>',
+ stairs:'<svg class="ic" viewBox="0 0 64 64"><g fill="#ffd8a8" stroke="#e8590c" stroke-width="2"><rect x="2" y="52" width="60" height="10"/><rect x="14" y="42" width="48" height="10"/><rect x="26" y="32" width="36" height="10"/><rect x="38" y="22" width="24" height="10"/><rect x="50" y="12" width="12" height="10"/></g><path d="M8 52l0-8M20 42v-8M32 32v-8M44 22v-8M56 12V4" stroke="#e8590c" stroke-width="2"/></svg>',
+ tissue:'<svg class="ic" viewBox="0 0 64 64"><g fill="#ffe3e3" stroke="#c92a2a" stroke-width="2"><rect x="3" y="12" width="18" height="18" rx="5"/><rect x="23" y="12" width="18" height="18" rx="5"/><rect x="43" y="12" width="18" height="18" rx="5"/><rect x="3" y="34" width="18" height="18" rx="5"/><rect x="23" y="34" width="18" height="18" rx="5"/><rect x="43" y="34" width="18" height="18" rx="5"/></g><g fill="#c92a2a"><circle cx="12" cy="21" r="3"/><circle cx="32" cy="21" r="3"/><circle cx="52" cy="21" r="3"/><circle cx="12" cy="43" r="3"/><circle cx="32" cy="43" r="3"/><circle cx="52" cy="43" r="3"/></g></svg>',
+ heart:'<svg class="ic" viewBox="0 0 64 64"><path d="M26 12c0-6 3-9 6-9M38 12V3" stroke="#c92a2a" stroke-width="4" stroke-linecap="round"/><path d="M32 58C10 42 4 30 8 20c4-10 18-12 24 0 6-12 20-10 24 0 4 10-2 22-24 38z" fill="#fa5252" stroke="#c92a2a" stroke-width="3"/><path d="M18 22c2-4 6-5 9-3" stroke="#ffc9c9" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
+ body:'<svg class="ic" viewBox="0 0 64 64"><circle cx="32" cy="8" r="7" fill="#ffe8cc" stroke="#e8590c" stroke-width="2.5"/><path d="M14 62V26c0-7 7-11 18-11s18 4 18 11v36z" fill="#ffe8cc" stroke="#e8590c" stroke-width="3"/><path d="M26 24c9-3 14 3 9 10-3 4-11 3-11-2" fill="#ffa8a8" stroke="#c92a2a" stroke-width="2"/><path d="M23 42h18v5H23v5h18v5H23" fill="none" stroke="#c92a2a" stroke-width="2.5"/></svg>',
+ muscle:'<svg class="ic" viewBox="0 0 64 64"><path d="M4 58c4-14 14-22 26-24-3-8-1-17 7-23 7-5 14 0 11 6l-6 6c5 4 9 11 9 19 0 11-10 16-25 16z" fill="#ffc9a3" stroke="#d9480f" stroke-width="3" stroke-linejoin="round"/><path d="M28 44c6-5 13-5 18 0" stroke="#d9480f" stroke-width="2.5" fill="none"/></svg>',
+ crown:'<svg class="ic" viewBox="0 0 64 64"><path d="M8 48L5 16l15 13 12-19 12 19 15-13-3 32z" fill="#ffd43b" stroke="#e67700" stroke-width="3" stroke-linejoin="round"/><rect x="7" y="48" width="50" height="9" rx="2" fill="#fab005" stroke="#e67700" stroke-width="3"/><circle cx="32" cy="37" r="4.5" fill="#e64980"/><circle cx="18" cy="40" r="3" fill="#4dabf7"/><circle cx="46" cy="40" r="3" fill="#51cf66"/></svg>',
+ lion:'<svg class="ic" viewBox="0 0 64 64"><circle cx="32" cy="31" r="26" fill="#e67700"/><circle cx="32" cy="33" r="16" fill="#ffd43b"/><circle cx="17" cy="16" r="5" fill="#ffd43b"/><circle cx="47" cy="16" r="5" fill="#ffd43b"/><circle cx="26" cy="30" r="2.5" fill="#212529"/><circle cx="38" cy="30" r="2.5" fill="#212529"/><path d="M29 37h6l-3 3z" fill="#5c3a1a"/><path d="M27 43c3 2 7 2 10 0" stroke="#5c3a1a" stroke-width="2" fill="none"/></svg>',
+ flower:'<svg class="ic" viewBox="0 0 64 64"><path d="M32 63V32" stroke="#2b8a3e" stroke-width="4"/><path d="M32 52c-10 0-15-6-15-11 8 0 13 4 15 11z" fill="#51cf66"/><g fill="#fcc419" stroke="#e67700" stroke-width="1">'+[0,30,60,90,120,150,180,210,240,270,300,330].map(a=>`<ellipse cx="32" cy="9" rx="4.5" ry="9" transform="rotate(${a} 32 21)"/>`).join('')+'</g><circle cx="32" cy="21" r="8" fill="#7f4f24"/></svg>',
+ mushroom:'<svg class="ic" viewBox="0 0 64 64"><path d="M24 34h16v22c0 4-16 4-16 0z" fill="#fff8e7" stroke="#8d6e4a" stroke-width="2"/><path d="M4 36C4 18 18 8 32 8s28 10 28 28z" fill="#fa5252" stroke="#c92a2a" stroke-width="3"/><g fill="#fff"><circle cx="19" cy="23" r="4"/><circle cx="37" cy="17" r="3"/><circle cx="48" cy="28" r="4"/><circle cx="30" cy="30" r="3"/></g></svg>',
+ protist:'<svg class="ic" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="14" fill="#a5d8ff"/><path d="M8 30c0-10 14-14 20-8s4 16-6 18-14-2-14-10z" fill="#eebefa" stroke="#9c36b5" stroke-width="2"/><circle cx="18" cy="30" r="3" fill="#9c36b5"/><path d="M46 62c-6-10 6-14 0-24s4-14 2-26" stroke="#2f9e44" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M47 30c5-2 9 0 10 3M45 46c-5-2-8 0-9 3" stroke="#2f9e44" stroke-width="3" fill="none"/></svg>',
+ bacteria:'<svg class="ic" viewBox="0 0 64 64"><rect x="4" y="10" width="36" height="17" rx="8.5" fill="#d0bfff" stroke="#6741d9" stroke-width="2.5" transform="rotate(-15 22 18)"/><rect x="22" y="36" width="38" height="17" rx="8.5" fill="#b2f2bb" stroke="#2b8a3e" stroke-width="2.5" transform="rotate(10 41 44)"/><g fill="#495057"><circle cx="16" cy="20" r="2"/><circle cx="27" cy="16" r="2"/><circle cx="35" cy="43" r="2"/><circle cx="47" cy="46" r="2"/></g></svg>',
+ leaf:'<svg class="ic" viewBox="0 0 64 64"><path d="M6 58C6 26 26 8 60 4c-2 32-20 54-54 54z" fill="#51cf66" stroke="#2b8a3e" stroke-width="3"/><path d="M6 58L46 18M24 40l-2-12M34 30l10 2" stroke="#2b8a3e" stroke-width="3" stroke-linecap="round"/></svg>',
+ bear:'<svg class="ic" viewBox="0 0 64 64"><circle cx="14" cy="14" r="9" fill="#8d5524"/><circle cx="50" cy="14" r="9" fill="#8d5524"/><circle cx="14" cy="14" r="4" fill="#e9c39b"/><circle cx="50" cy="14" r="4" fill="#e9c39b"/><circle cx="32" cy="35" r="24" fill="#a0632d"/><ellipse cx="32" cy="44" rx="11" ry="8" fill="#e9c39b"/><circle cx="24" cy="30" r="3" fill="#212529"/><circle cx="40" cy="30" r="3" fill="#212529"/><ellipse cx="32" cy="40" rx="4" ry="3" fill="#212529"/></svg>',
+ flytrap:'<svg class="ic" viewBox="0 0 64 64"><path d="M32 63V36" stroke="#2b8a3e" stroke-width="4"/><path d="M32 36C14 36 7 24 9 13l23 21z" fill="#69db7c" stroke="#2b8a3e" stroke-width="2"/><path d="M32 36C50 36 57 24 55 13L32 34z" fill="#ff8787" stroke="#c92a2a" stroke-width="2"/><path d="M9 13l4 5M14 10l2 6M55 13l-4 5M50 10l-2 6" stroke="#2b8a3e" stroke-width="2"/><ellipse cx="44" cy="8" rx="5" ry="3" fill="#495057"/><ellipse cx="42" cy="4" rx="3" ry="2" fill="#a5d8ff"/></svg>',
+ divide:'<svg class="ic" viewBox="0 0 64 64"><circle cx="32" cy="14" r="11" fill="#e7f5ff" stroke="#1c7ed6" stroke-width="3"/><circle cx="32" cy="14" r="4" fill="#1c7ed6"/><path d="M25 27l-7 8M39 27l7 8" stroke="#495057" stroke-width="3" stroke-linecap="round"/><circle cx="14" cy="49" r="11" fill="#e7f5ff" stroke="#1c7ed6" stroke-width="3"/><circle cx="14" cy="49" r="4" fill="#1c7ed6"/><circle cx="50" cy="49" r="11" fill="#e7f5ff" stroke="#1c7ed6" stroke-width="3"/><circle cx="50" cy="49" r="4" fill="#1c7ed6"/></svg>',
+ elephant:'<svg class="ic" viewBox="0 0 64 64"><ellipse cx="34" cy="32" rx="22" ry="18" fill="#adb5bd" stroke="#495057" stroke-width="2"/><rect x="24" y="44" width="8" height="14" rx="2" fill="#adb5bd" stroke="#495057" stroke-width="2"/><rect x="40" y="44" width="8" height="14" rx="2" fill="#adb5bd" stroke="#495057" stroke-width="2"/><ellipse cx="18" cy="26" rx="10" ry="13" fill="#ced4da" stroke="#495057" stroke-width="2"/><path d="M11 34c-4 8-2 16 4 18" stroke="#495057" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="21" cy="24" r="2" fill="#212529"/><ellipse cx="57" cy="58" rx="5" ry="3.5" fill="#868e96"/><circle cx="53" cy="55" r="2.2" fill="#868e96"/></svg>',
+ sprout:'<svg class="ic" viewBox="0 0 64 64"><path d="M8 56h48" stroke="#8d6e4a" stroke-width="5" stroke-linecap="round"/><path d="M32 56V26" stroke="#2f9e44" stroke-width="4"/><path d="M32 34C18 34 12 24 12 14c12 0 20 6 20 20z" fill="#69db7c"/><path d="M32 28c0-12 8-20 20-20 0 12-6 20-20 20z" fill="#40c057"/></svg>',
+ rabbit:'<svg class="ic" viewBox="0 0 64 64"><ellipse cx="26" cy="10" rx="5" ry="12" fill="#fff" stroke="#495057" stroke-width="2"/><ellipse cx="38" cy="10" rx="5" ry="12" fill="#fff" stroke="#495057" stroke-width="2"/><ellipse cx="32" cy="46" rx="18" ry="15" fill="#fff" stroke="#495057" stroke-width="2"/><circle cx="32" cy="27" r="12" fill="#fff" stroke="#495057" stroke-width="2"/><circle cx="28" cy="25" r="2" fill="#212529"/><circle cx="36" cy="25" r="2" fill="#212529"/><path d="M40 44l14 10-4-14z" fill="#fd7e14"/><path d="M50 40l4-6 2 5" stroke="#2f9e44" stroke-width="2" fill="none"/></svg>',
+ sun:'<svg class="ic" viewBox="0 0 64 64"><g stroke="#f59f00" stroke-width="4" stroke-linecap="round"><path d="M32 4v8M32 52v8M4 32h8M52 32h8M12 12l6 6M46 46l6 6M12 52l6-6M46 18l6-6"/></g><circle cx="32" cy="32" r="13" fill="#ffd43b"/></svg>',
+ cham:'<svg class="ic" viewBox="0 0 64 64"><path d="M4 50h56" stroke="#8d6e4a" stroke-width="4" stroke-linecap="round"/><ellipse cx="30" cy="36" rx="18" ry="11" fill="#69db7c" stroke="#2b8a3e" stroke-width="2"/><circle cx="14" cy="32" r="9" fill="#8ce99a" stroke="#2b8a3e" stroke-width="2"/><circle cx="12" cy="30" r="4" fill="#fff" stroke="#2b8a3e"/><circle cx="11" cy="30" r="2" fill="#212529"/><path d="M48 38c10 0 10 14 2 12-5-1-4-7 0-6" fill="none" stroke="#2b8a3e" stroke-width="3"/></svg>',
+ duck:'<svg class="ic" viewBox="0 0 64 64"><ellipse cx="24" cy="42" rx="16" ry="11" fill="#fff" stroke="#495057" stroke-width="2"/><circle cx="16" cy="24" r="9" fill="#fff" stroke="#495057" stroke-width="2"/><path d="M6 24l-6 3 7 2z" fill="#fd7e14"/><ellipse cx="48" cy="50" rx="9" ry="7" fill="#ffe066" stroke="#e67700" stroke-width="1.5"/><circle cx="44" cy="40" r="6" fill="#ffe066" stroke="#e67700" stroke-width="1.5"/><path d="M38 40l-4 2 4 1z" fill="#fd7e14"/></svg>',
+ egg:'<svg class="ic" viewBox="0 0 64 64"><path d="M6 46c4 10 48 10 52 0" fill="#c69c6d" stroke="#8d6e4a" stroke-width="2"/><ellipse cx="22" cy="40" rx="8" ry="10" fill="#fff8e7" stroke="#adb5bd" stroke-width="2"/><ellipse cx="34" cy="38" rx="8" ry="10" fill="#fff8e7" stroke="#adb5bd" stroke-width="2"/><ellipse cx="45" cy="41" rx="7" ry="9" fill="#fff8e7" stroke="#adb5bd" stroke-width="2"/></svg>'
+};
+
+/* ---------- garden scene (memory palace) ---------- */
+function petals(cx,cy){let s='';for(let i=0;i<14;i++)s+=`<ellipse cx="${cx}" cy="${cy-24}" rx="7" ry="16" fill="#fcc419" stroke="#e67700" stroke-width="1" transform="rotate(${i*360/14} ${cx} ${cy})"/>`;return s}
+const GARDEN=`<svg class="scene" viewBox="0 0 640 340" role="img" aria-label="Garden: a rabbit eating a carrot, a sunflower under the sun, a chameleon on a branch and a duck with ducklings">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3ff"/><stop offset="1" stop-color="#e3f6ff"/></linearGradient></defs>
+<rect width="640" height="340" fill="url(#sky)"/>
+<g class="loc" data-q="3"><g stroke="#f59f00" stroke-width="5" stroke-linecap="round"><path d="M560 14v14M560 92v14M514 60h14M592 60h14M528 28l9 9M583 83l9 9M528 92l9-9M583 37l9-9"/></g><circle cx="560" cy="60" r="26" fill="#ffd43b"/></g>
+<path d="M0 230C120 190 220 205 330 225S540 200 640 215V340H0z" fill="#b2f2bb"/>
+<path d="M0 270C150 245 300 262 420 270S580 250 640 262V340H0z" fill="#69db7c"/>
+<path d="M0 300C200 290 420 305 640 292V340H0z" fill="#40c057"/>
+<!-- sunflower -->
+<g class="loc" data-q="3"><path d="M330 300V150" stroke="#2b8a3e" stroke-width="7"/><path d="M330 240c-30-2-44-20-46-34 22 0 40 12 46 34z" fill="#51cf66"/><path d="M330 215c24-4 40-22 40-36-20 2-36 14-40 36z" fill="#40c057"/>${petals(330,128)}<circle cx="330" cy="128" r="17" fill="#7f4f24"/><circle cx="324" cy="123" r="3" fill="#5c3a1a"/><circle cx="336" cy="132" r="3" fill="#5c3a1a"/>
+<rect x="250" y="30" width="160" height="32" rx="16"/><text x="330" y="52" text-anchor="middle">Photosynthesis</text></g>
+<!-- rabbit -->
+<g class="loc" data-q="2"><ellipse cx="110" cy="300" rx="62" ry="8" fill="#2b8a3e" opacity=".35"/><ellipse cx="94" cy="190" rx="9" ry="28" fill="#fff" stroke="#495057" stroke-width="2.5"/><ellipse cx="118" cy="188" rx="9" ry="28" fill="#fff" stroke="#495057" stroke-width="2.5"/><ellipse cx="94" cy="192" rx="4" ry="18" fill="#ffc9c9"/><ellipse cx="118" cy="190" rx="4" ry="18" fill="#ffc9c9"/><ellipse cx="108" cy="270" rx="42" ry="34" fill="#fff" stroke="#495057" stroke-width="2.5"/><circle cx="106" cy="228" r="26" fill="#fff" stroke="#495057" stroke-width="2.5"/><circle cx="97" cy="224" r="3.5" fill="#212529"/><circle cx="115" cy="224" r="3.5" fill="#212529"/><ellipse cx="106" cy="234" rx="4" ry="3" fill="#f783ac"/><path d="M120 248l46 22-8-30z" fill="#fd7e14" stroke="#d9480f" stroke-width="2"/><path d="M160 242l12-14 4 12 8-6" stroke="#2f9e44" stroke-width="3" fill="none"/>
+<rect x="44" y="134" width="124" height="32" rx="16"/><text x="106" y="156" text-anchor="middle">Nutrition</text></g>
+<!-- chameleon -->
+<g class="loc" data-q="4"><path d="M440 205C500 196 560 200 636 188" stroke="#8d6e4a" stroke-width="9" stroke-linecap="round"/><path d="M590 194c6-14 22-18 30-10-12 2-22 6-30 10z" fill="#51cf66"/><ellipse cx="520" cy="180" rx="44" ry="22" fill="#69db7c" stroke="#2b8a3e" stroke-width="2.5"/><path d="M490 164c10-8 40-10 56-2" stroke="#2b8a3e" stroke-width="2" fill="none"/><circle cx="476" cy="172" r="18" fill="#8ce99a" stroke="#2b8a3e" stroke-width="2.5"/><circle cx="472" cy="168" r="8" fill="#fff" stroke="#2b8a3e" stroke-width="2"/><circle cx="470" cy="168" r="4" fill="#212529"/><path d="M562 184c28 0 30 32 10 30-12-1-10-16 0-14" fill="none" stroke="#2b8a3e" stroke-width="6" stroke-linecap="round"/><path d="M500 198v10M536 198v10" stroke="#2b8a3e" stroke-width="5" stroke-linecap="round"/>
+<rect x="452" y="112" width="134" height="32" rx="16"/><text x="519" y="134" text-anchor="middle">Sensitivity</text></g>
+<!-- ducks -->
+<g class="loc" data-q="5"><ellipse cx="455" cy="312" rx="80" ry="8" fill="#2b8a3e" opacity=".35"/><ellipse cx="430" cy="285" rx="38" ry="24" fill="#fff" stroke="#495057" stroke-width="2.5"/><path d="M450 276c14-4 24 0 26 6" stroke="#495057" stroke-width="2" fill="none"/><circle cx="404" cy="250" r="18" fill="#fff" stroke="#495057" stroke-width="2.5"/><circle cx="398" cy="246" r="3" fill="#212529"/><path d="M386 252l-16 4 16 5z" fill="#fd7e14"/><g fill="#ffe066" stroke="#e67700" stroke-width="2"><ellipse cx="494" cy="300" rx="16" ry="12"/><circle cx="484" cy="284" r="10"/><ellipse cx="530" cy="303" rx="14" ry="10"/><circle cx="522" cy="290" r="9"/></g><path d="M474 284l-8 3 8 2zM513 290l-7 2 7 2z" fill="#fd7e14"/>
+</g>
+<g class="loc" data-q="5"><rect x="300" y="300" width="138" height="32" rx="16"/><text x="369" y="322" text-anchor="middle">Reproduction</text></g>
+</svg>`;
+
+/* ---------- generic room scene (memory palace) ---------- */
+const SLOTS=[[110,100,74],[320,100,74],[530,100,74],[110,232,96],[320,232,96],[530,232,96]];
+function nest(ic,x,y,s){return IC[ic].replace('<svg class="ic"',`<svg x="${x}" y="${y}" width="${s}" height="${s}"`)}
+function scene(r){
+ if(r.id=='garden')return GARDEN;
+ const s=r.sc;
+ return `<svg class="scene" viewBox="0 0 640 340" role="img" aria-label="${r.name}: picture with ${s.items.map(i=>i[2]).join(', ')}">
+ <rect width="640" height="340" fill="${s.wall}"/>${s.deco||''}<rect y="282" width="640" height="58" fill="${s.floor}"/>
+ ${s.items.map(([ic,q,l],k)=>{const [x,y,z]=SLOTS[k],w=l.length*9+30,ly=y-z/2-42;return `<g class="loc" data-q="${q}" tabindex="0" role="button" aria-label="${l}">
+ <ellipse cx="${x}" cy="${y+z/2+6}" rx="${z*.42}" ry="7" fill="#00000022"/>${nest(ic,x-z/2,y-z/2,z)}
+ <rect x="${x-w/2}" y="${ly}" width="${w}" height="32" rx="16"/><text x="${x}" y="${ly+22}" text-anchor="middle">${l}</text></g>`}).join('')}</svg>`}
+
+/* ---------- castle map ---------- */
+function castle(){
+ const xs=[70,190,320,450,570];
+ const tw=ROOMS.map((r,i)=>{const x=xs[i],h=i==2?150:i%2?120:100,top=250-h;return `<g class="tw" data-room="${r.id}" tabindex="0" role="link" aria-label="Room ${r.n}: ${r.name}">
+  <rect x="${x-38}" y="${top}" width="76" height="${h}" fill="#dee2e6" stroke="#868e96" stroke-width="2"/>
+  <path class="roof" d="M${x-46} ${top}L${x} ${top-60}L${x+46} ${top}z" fill="${r.color}"/>
+  <path d="M${x} ${top-60}v-24" stroke="#495057" stroke-width="3"/><path d="M${x} ${top-84}l22 7-22 7z" fill="${r.color}"/>
+  <path d="M${x-18} 250v-34a18 18 0 0 1 36 0v34z" fill="${r.color}"/>
+  <circle cx="${x}" cy="${top+30}" r="15" fill="#fff" stroke="${r.color}" stroke-width="4"/><text x="${x}" y="${top+37}" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="19" fill="${r.color}">${r.n}</text>
+  ${mastery(r)>=100?`<text x="${x}" y="${top-92}" text-anchor="middle" font-size="22">🏅</text>`:''}</g>`}).join('');
+ return `<svg class="castle" viewBox="0 0 640 290" role="img" aria-label="Castle map with five rooms">
+ <rect x="20" y="170" width="600" height="80" fill="#ced4da" stroke="#868e96" stroke-width="2"/>
+ ${Array.from({length:15},(_,i)=>`<rect x="${24+i*40}" y="156" width="24" height="16" fill="#ced4da" stroke="#868e96" stroke-width="2"/>`).join('')}
+ ${tw}
+ <path d="M0 250h640v40H0z" fill="#69db7c"/></svg>`}
+
+/* ---------- progress (Leitner boxes) ---------- */
+const KEY='lt-castle-v1';
+let P={};try{P=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){P={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
+function rp(id){return P[id]||(P[id]={box:{},best:0})}
+function boxOf(r,i){return rp(r.id).box[i]||1}
+function mastery(r){const n=r.qs.length;let s=0;for(let i=0;i<n;i++)s+=boxOf(r,i)-1;const cards=s/(2*n);return Math.round((cards*0.6+(rp(r.id).best/100)*0.4)*100)}
+function starsOf(pct){return pct>=100?3:pct>=70?2:pct>=40?1:0}
+function stars(){return ROOMS.reduce((t,r)=>t+starsOf(rp(r.id).best),0)}
+const $=(s,e=document)=>e.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const app=$('#app');
+const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+
+function speak(txt){try{const u=new SpeechSynthesisUtterance(txt.replace(/<[^>]+>/g,' ').replace(/e\.g\./g,'for example').replace(/→/g,', '));u.lang='en-GB';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function setColor(r){const d=document.documentElement.style;d.setProperty('--c',r?r.color:'#2f9e44');d.setProperty('--c2',r&&r.soft?`light-dark(${r.soft[0]},${r.soft[1]})`:'light-dark(#ebfbee,#16301d)');$('header.top').style.background=r?r.color:'#2f9e44'}
+
+/* ---------- views ---------- */
+function home(){
+ setColor(null);$('#topTitle').textContent='Living Things Castle';
+ const ex=P.exam||0;
+ app.innerHTML=`<section class="band hero"><div class="wrap"><h1>Living Things Castle</h1>
+ <p>Unit 1 lives in a castle with five rooms. Visit them in order, always the same way. Each room keeps one page of your worksheet.</p>${castle()}</div></section>
+ <section class="band"><div class="wrap"><h2>Choose a room</h2><p class="lead">Explore it, learn the memory tricks, practise the flashcards and win the quiz stars.</p>
+ <div class="doors">${ROOMS.map(r=>`<button class="door" style="background:${r.color}" data-room="${r.id}">
+ <span class="n">Room ${r.n} · ${r.sub.split(' · ')[0]}</span><span class="t">${r.name}</span><span class="s">${r.sub.split(' · ')[1]} · ${'⭐'.repeat(starsOf(rp(r.id).best))||'no stars yet'}</span>
+ <span class="bar"><i style="width:${mastery(r)}%"></i></span></button>`).join('')}
+ <button class="door exam" data-room="exam"><span class="n">The throne room</span><span class="t">Final exam</span><span class="s">12 questions from every room. Pass it to win your diploma! ${ex?`Best: ${ex}%`:''}</span><span class="bar"><i style="width:${ex}%"></i></span></button></div></div></section>`;
+ app.querySelectorAll('[data-room]').forEach(el=>{const go=()=>{location.hash=el.dataset.room};el.addEventListener('click',go);el.addEventListener('keydown',e=>{if(e.key=='Enter')go()})});
+}
+
+let tab='explore',pend=null;
+function room(r){
+ setColor(r);$('#topTitle').textContent=`Room ${r.n} · ${r.name}`;
+ const nx=ROOMS[r.n],pv=ROOMS[r.n-2];
+ app.innerHTML=`<section class="band roomhead"><div class="wrap rh"><div><span class="pill" style="background:var(--c);color:#fff">${r.sub}</span><h1 style="margin-top:10px">${r.name}</h1><p>${r.intro}</p><p><b>Tap a label in the picture</b> to jump to its answer.</p></div>${scene(r)}</div>
+ <div class="wrap"><div class="tabs" role="tablist">${[['explore','👀 Explore'],['tricks','💡 Memory tricks'],['cards','🃏 Flashcards'],['quiz','🏆 Quiz']].map(([k,l])=>`<button role="tab" data-t="${k}" aria-selected="${tab==k}">${l}</button>`).join('')}</div></div></section>
+ <section class="band"><div class="wrap" id="pane"></div></section>
+ <nav class="band walk"><div class="wrap">${pv?`<a href="#${pv.id}">← Room ${pv.n}: ${pv.name}</a>`:'<span></span>'}${nx?`<a href="#${nx.id}">Room ${nx.n}: ${nx.name} →</a>`:'<a href="#exam">Final exam →</a>'}</div></nav>`;
+ app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;room(r)});
+ app.querySelectorAll('.scene .loc').forEach(g=>{const go=()=>{tab='explore';room(r);focusQ(+g.dataset.q)};g.onclick=go;g.onkeydown=e=>{if(e.key=='Enter')go()}});
+ ({explore,tricks,cards,quiz})[tab](r,$('#pane'));
+}
+function focusQ(n){const c=$('#q'+n);if(!c)return;c.scrollIntoView({behavior:'smooth',block:'center'});showAns(c,true);c.classList.add('hl');setTimeout(()=>c.classList.remove('hl'),2500)}
+function showAns(c,on){$('.ans',c).classList.toggle('hide',!on);$('[data-a]',c).textContent=on?'Hide answer':'Show answer'}
+
+function explore(r,el){
+ const det=r.id=='scientist';
+ el.innerHTML=`<h2>${det?'Solve the cases':'Explore the questions'}</h2><p class="lead">${det?'Think about each case and say your answer out loud. Use the clue if you need help, then check.':'Read each question, say the answer out loud, then check it.'}</p>
+ <p><button class="btn ghost" id="all">Show all answers</button></p>
+ <div class="grid">${r.qs.map((x,i)=>`<article class="qc" id="q${i+1}"><div class="row"><span class="num">${x.num||i+1}</span><span class="q">${x.q}</span>${IC[x.ic]}</div>
+ <div class="ans hide">${x.a}${x.note?`<small>✍️ ${x.note}</small>`:''}</div>
+ <div class="acts"><button class="btn" data-a>Show answer</button><button class="btn ghost" data-s aria-label="Listen">🔊 Listen</button>${x.clue?`<button class="btn ghost" data-c>🔎 Clue: Room ${ROOMS.find(z=>z.id==x.clue[0]).n}</button>`:''}</div></article>`).join('')}</div>`;
+ el.querySelectorAll('.qc').forEach((c,i)=>{const x=r.qs[i];$('[data-a]',c).onclick=()=>showAns(c,$('.ans',c).classList.contains('hide'));$('[data-s]',c).onclick=()=>speak(x.q+'. '+x.a);
+  if(x.clue)$('[data-c]',c).onclick=()=>{pend=x.clue[1];location.hash=x.clue[0]}});
+ let all=false;$('#all',el).onclick=e=>{all=!all;el.querySelectorAll('.qc').forEach(c=>showAns(c,all));e.target.textContent=all?'Hide all answers':'Show all answers'};
+}
+
+function tricks(r,el){
+ el.innerHTML=`<h2>Memory tricks</h2><p class="lead">Little sentences and pictures that help you remember. The answers are always the ones on your worksheet.</p>
+ <div class="grid">${r.tricks.map(t=>`<article class="tk"><div class="em" aria-hidden="true">${t.em}</div><h3>${t.h}</h3><div class="mn">${t.mn}</div><p>${t.p}</p><div class="from">Question ${r.qs[t.q-1].num||t.q}</div></article>`).join('')}</div>`;
+}
+
+/* flashcards: weighted pick, box 1 shows most often */
+function pick(r,last){const w=[0,6,3,1];let pool=[];r.qs.forEach((_,i)=>{if(i!==last)for(let k=0;k<w[boxOf(r,i)];k++)pool.push(i)});return pool[Math.floor(Math.random()*pool.length)]}
+function cards(r,el){
+ let cur=pick(r,-1);
+ const draw=()=>{const x=r.qs[cur],b=rp(r.id).box,cnt=[0,0,0,0];r.qs.forEach((_,i)=>cnt[boxOf(r,i)]++);
+ el.innerHTML=`<h2>Flashcards</h2><p class="lead">Think of the answer, tap the card to check, then be honest with yourself!</p>
+ <div class="fcwrap"><div><div class="card3" id="fc" tabindex="0" role="button" aria-label="Flip card"><div class="in">
+ <div class="face fr"><span class="tap">Question ${x.num||cur+1}</span><div class="q">${x.q}</div><span class="tap">Tap to flip ↻</span></div>
+ <div class="face bk"><div>${x.a}</div><div class="mn" style="font-size:18px">💡 ${x.t}</div></div></div></div>
+ <div class="rate hide" id="rate"><button style="background:#e03131" data-r="0">😟 Not yet</button><button style="background:#e67700" data-r="1">🤔 Almost</button><button style="background:#2f9e44" data-r="2">😀 I know it!</button></div></div>
+ <div class="boxes"><h3>Your memory boxes</h3>
+ ${[['Learning','#e03131'],['Getting there','#f59f00'],['Remembered','#2f9e44']].map(([l,c],i)=>`<div class="b"><span>${l}</span><div class="track"><i style="width:${cnt[i+1]/r.qs.length*100}%;background:${c}"></i></div><b>${cnt[i+1]}</b></div>`).join('')}
+ <p>Cards you don't know come back often. Cards you know move to the next box and come back less. Get all ${r.qs.length} into "Remembered"!</p>
+ <p><button class="btn ghost" id="reset">Start the boxes again</button></p></div></div>`;
+ const fc=$('#fc',el),flip=()=>{fc.classList.toggle('flip');$('#rate',el).classList.remove('hide')};fc.onclick=flip;fc.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();flip()}};
+ el.querySelectorAll('[data-r]').forEach(bt=>bt.onclick=()=>{const v=+bt.dataset.r,o=boxOf(r,cur);b[cur]=v==0?1:v==1?Math.max(2,o):Math.min(3,o+1);save();updTop();cur=pick(r,cur);draw()});
+ $('#reset',el).onclick=()=>{rp(r.id).box={};save();updTop();draw()};};
+ draw();
+}
+
+/* quiz engine shared by rooms and the final exam */
+function runQuiz(el,Q,title,lead,done){
+ let i=0,score=0;
+ const draw=()=>{if(i>=Q.length)return done(score,Q.length);const x=Q[i];
+ el.innerHTML=`<h2>${title}</h2><p class="lead">${lead}</p><div class="qz"><div class="prog">${Q.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div>
+ ${x.from?`<span class="pill from" style="background:${x.from.color}">Room ${x.from.n} · ${x.from.name}</span>`:''}
+ <div class="qq">${x.k=='gap'?x.q.replace('___','<span class="gap">?</span>'):x.q}</div><div id="body"></div><div id="fb"></div></div>`;
+ const body=$('#body',el),fb=$('#fb',el);
+ const after=ok=>{if(ok)score++;fb.innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'✅ Well done!':'❌ Not quite.'} 💡 ${x.why}</div><p><button class="btn big" id="nx">${i+1<Q.length?'Next question →':'See my result ⭐'}</button></p>`;$('#nx',el).onclick=()=>{i++;draw()};$('#nx',el).focus()};
+ if(x.k=='sort'){const ch={};body.innerHTML=`<div class="sort">${x.items.map(([n],k)=>`<div class="it" data-k="${k}"><b>${n}</b>${x.cats.map((c,j)=>`<button data-j="${j}">${c}</button>`).join('')}</div>`).join('')}</div><p><button class="btn" id="chk" disabled>Check</button></p>`;
+  body.querySelectorAll('.it').forEach(it=>it.querySelectorAll('button').forEach(bt=>bt.onclick=()=>{ch[it.dataset.k]=+bt.dataset.j;it.querySelectorAll('button').forEach(z=>z.classList.toggle('sel',z==bt));$('#chk',el).disabled=Object.keys(ch).length<x.items.length}));
+  $('#chk',el).onclick=e=>{e.target.remove();let ok=true;body.querySelectorAll('.it').forEach(it=>{const k=it.dataset.k,g=ch[k]===x.items[k][1];ok=ok&&g;it.classList.add(g?'ok':'no');it.querySelectorAll('button').forEach(z=>z.disabled=true)});after(ok)};}
+ else if(x.k=='order'){const mix=shuf(x.items.map((_,k)=>k));let got=[];
+  const paint=()=>{body.innerHTML=`<p class="hint">Tap the words in the right order.</p><ol class="line">${got.map(k=>`<li>${x.items[k]}</li>`).join('')||'<li class="empty">…</li>'}</ol>
+  <div class="chips">${mix.map(k=>`<button class="chip" data-k="${k}" ${got.includes(k)?'disabled':''}>${x.items[k]}</button>`).join('')}</div>
+  <p><button class="btn ghost" id="undo" ${got.length?'':'disabled'}>↩ Undo</button> <button class="btn" id="chk" ${got.length<x.items.length?'disabled':''}>Check</button></p>`;
+  body.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{got.push(+c.dataset.k);paint()});
+  $('#undo',el).onclick=()=>{got.pop();paint()};
+  $('#chk',el).onclick=()=>{const ok=got.every((k,p)=>k==p);body.querySelectorAll('.line li').forEach((li,p)=>li.classList.add(got[p]==p?'ok':'no'));body.querySelector('.chips').remove();$('#undo',el).remove();$('#chk',el).remove();
+   if(!ok)body.insertAdjacentHTML('beforeend',`<p class="hint">Right order: <b>${x.items.join(' → ')}</b></p>`);after(ok)};};
+  paint();}
+ else{const ord=x.o.length==2?[0,1]:shuf(x.o.map((_,k)=>k));body.innerHTML=`<div class="opts">${ord.map(k=>`<button class="opt" data-k="${k}">${x.o[k]}</button>`).join('')}</div>`;
+  body.querySelectorAll('.opt').forEach(bt=>bt.onclick=()=>{const k=+bt.dataset.k,ok=k==x.a;body.querySelectorAll('.opt').forEach(z=>{z.disabled=true;if(+z.dataset.k==x.a)z.classList.add('ok')});if(!ok)bt.classList.add('no');if(x.k=='gap')$('.gap',el).textContent=x.o[x.a];after(ok)});}
+ };
+ draw();
+}
+function quiz(r,el){
+ const start=()=>runQuiz(el,r.quiz,'Room quiz','Get 3 stars to master the room.',(score,n)=>{const pct=Math.round(score/n*100),st=starsOf(pct),p=rp(r.id);if(pct>p.best){p.best=pct;save();updTop()}
+ el.innerHTML=`<h2>Room quiz</h2><div class="qz result"><div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div><h2>${score} / ${n}</h2><p>${st==3?'Fantastic! You mastered this room! 🏅':'Practise the flashcards and try again to win all 3 stars.'}</p><p><button class="btn big" id="again">Try again</button> <button class="btn big ghost" id="tc">Practise flashcards</button></p></div>`;
+ $('#again',el).onclick=start;$('#tc',el).onclick=()=>{tab='cards';room(r)}});
+ start();
+}
+
+/* ---------- final exam ---------- */
+function exam(){
+ setColor({color:'#b8860b',soft:['#fff9db','#332a0b']});$('#topTitle').textContent='Final exam';
+ app.innerHTML=`<section class="band roomhead"><div class="wrap"><span class="pill" style="background:var(--c);color:#fff">The throne room</span><h1 style="margin-top:10px">Final exam</h1><p class="lead" style="margin-top:10px">12 questions from all five rooms, in a mixed order. Get 10 or more right (80%) to win your Living Things Expert diploma.</p></div></section><section class="band"><div class="wrap" id="pane"></div></section>`;
+ const el=$('#pane');
+ const intro=()=>{el.innerHTML=`<div class="qz"><label for="pname" class="qq" style="display:block">What's your name?</label><input id="pname" maxlength="40" autocomplete="off" placeholder="Write your name"><p><button class="btn big" id="go">Start the exam 🏁</button></p></div>`;
+ const inp=$('#pname',el);inp.value=P.name||'';$('#go',el).onclick=()=>{P.name=inp.value.trim();save();go()};inp.onkeydown=e=>{if(e.key=='Enter')$('#go',el).click()}};
+ const go=()=>{let pick=[],rest=[];ROOMS.forEach(r=>{const q=shuf(r.quiz).map(x=>({...x,from:r}));pick.push(...q.slice(0,2));rest.push(...q.slice(2))});pick=shuf([...pick,...shuf(rest).slice(0,2)]);
+  runQuiz(el,pick,'Final exam','Questions from every room of the castle.',(score,n)=>{const pct=Math.round(score/n*100);if(pct>(P.exam||0)){P.exam=pct;save()}
+  const pass=pct>=80,d=new Date(),date=d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  el.innerHTML=pass?`<div class="diploma"><div class="seal" aria-hidden="true">🏅</div><p class="dk">Diploma</p><h2>Living Things Expert</h2><p>This diploma is awarded to</p><p class="who" id="who"></p><p>for exploring all five rooms of the Living Things Castle<br>and scoring <b>${score} / ${n}</b> in the final exam.</p><p class="dt">${date}</p></div><p style="text-align:center"><button class="btn big" id="again">Take the exam again</button></p>`
+  :`<div class="qz result"><div class="stars">📚</div><h2>${score} / ${n}</h2><p>You need 10 to win the diploma. Visit the rooms with fewer stars, practise the flashcards and try again!</p><p><button class="btn big" id="again">Try again</button> <a class="btn big ghost" href="#">Back to the castle</a></p></div>`;
+  if(pass)$('#who',el).textContent=P.name||'a brilliant scientist';
+  $('#again',el).onclick=intro;})};
+ intro();
+}
+
+function updTop(){$('#topStars').textContent='⭐ '+stars()+' / 15'}
+function route(){const id=location.hash.slice(1),r=ROOMS.find(x=>x.id==id);
+ if(id=='exam')exam();else if(r){tab='explore';room(r);if(pend){const q=pend;pend=null;setTimeout(()=>focusQ(q),60)}}else home();
+ updTop();if(!pend)window.scrollTo(0,0)}
+$('#homeBtn').onclick=()=>{if(location.hash.length>1)location.hash='';else route()};
+addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>
