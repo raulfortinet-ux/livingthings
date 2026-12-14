@@ -145,6 +145,21 @@ a.btn{display:inline-block;text-decoration:none}
 .diploma h2{font-size:clamp(30px,5vw,44px);color:#7a5a00;margin:4px 0 14px}
 .diploma .who{font:700 clamp(28px,4.5vw,40px) Fredoka,sans-serif;color:#d6336c;border-bottom:3px solid #b8860b;display:inline-block;padding:0 20px 4px;margin:4px 0 14px}
 .diploma .dt{color:#7a5a00;font-weight:800}
+.door.bigexam{background:linear-gradient(135deg,#9775fa,#5f3dc4)}
+.opt.sel{border-color:var(--c);background:var(--c2)}
+.rsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin-top:12px}
+.rs{display:flex;justify-content:space-between;align-items:center;gap:8px;border:2px solid var(--rc);border-left-width:10px;border-radius:14px;padding:12px 14px;color:var(--ink);text-decoration:none}
+.rs span{font:600 20px Fredoka,sans-serif;color:var(--rc)}
+.review{list-style:none;padding:0;margin:14px 0 24px;display:grid;gap:12px;counter-reset:rv}
+.review li{counter-increment:rv;background:var(--panel);border:2px solid var(--line);border-left:8px solid #2f9e44;border-radius:16px;padding:14px 18px}
+.review li.no{border-left-color:#e03131}
+.review .rh2{display:flex;align-items:center;gap:10px}.review .rh2::before{content:counter(rv) ".";font:700 20px Fredoka,sans-serif}
+.review .mk{font-size:20px}.review p{margin:8px 0 0}
+.review .rq{font:600 19px/1.3 Fredoka,sans-serif}
+.review .lb{font-weight:800;color:var(--soft)}
+.review .yours{color:light-dark(#a51111,#ff8787)}.review .corr{color:light-dark(#1b6b2c,#8ce99a)}
+.review .src{color:var(--soft);font-size:15px}
+.review .go{display:inline-block;margin-top:8px;color:var(--c);font-weight:800}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -416,7 +431,8 @@ function home(){
  <div class="doors">${ROOMS.map(r=>`<button class="door" style="background:${r.color}" data-room="${r.id}">
  <span class="n">Room ${r.n} · ${r.sub.split(' · ')[0]}</span><span class="t">${r.name}</span><span class="s">${r.sub.split(' · ')[1]} · ${'⭐'.repeat(starsOf(rp(r.id).best))||'no stars yet'}</span>
  <span class="bar"><i style="width:${mastery(r)}%"></i></span></button>`).join('')}
- <button class="door exam" data-room="exam"><span class="n">The throne room</span><span class="t">Final exam</span><span class="s">12 questions from every room. Pass it to win your diploma! ${ex?`Best: ${ex}%`:''}</span><span class="bar"><i style="width:${ex}%"></i></span></button></div></div></section>`;
+ <button class="door exam" data-room="exam"><span class="n">The throne room</span><span class="t">Final exam</span><span class="s">12 questions from every room. Pass it to win your diploma! ${ex?`Best: ${ex}%`:''}</span><span class="bar"><i style="width:${ex}%"></i></span></button>
+ <button class="door bigexam" data-room="bigexam"><span class="n">The last door</span><span class="t">Big exam · 30 questions</span><span class="s">6 questions from each room, corrected at the end. ${P.big?`Best: ${P.big}%`:''}</span><span class="bar"><i style="width:${P.big||0}%"></i></span></button></div></div></section>`;
  app.querySelectorAll('[data-room]').forEach(el=>{const go=()=>{location.hash=el.dataset.room};el.addEventListener('click',go);el.addEventListener('keydown',e=>{if(e.key=='Enter')go()})});
 }
 
@@ -508,7 +524,8 @@ function quiz(r,el){
 /* ---------- final exam ---------- */
 function exam(){
  setColor({color:'#b8860b',soft:['#fff9db','#332a0b']});$('#topTitle').textContent='Final exam';
- app.innerHTML=`<section class="band roomhead"><div class="wrap"><span class="pill" style="background:var(--c);color:#fff">The throne room</span><h1 style="margin-top:10px">Final exam</h1><p class="lead" style="margin-top:10px">12 questions from all five rooms, in a mixed order. Get 10 or more right (80%) to win your Living Things Expert diploma.</p></div></section><section class="band"><div class="wrap" id="pane"></div></section>`;
+ app.innerHTML=`<section class="band roomhead"><div class="wrap"><span class="pill" style="background:var(--c);color:#fff">The throne room</span><h1 style="margin-top:10px">Final exam</h1><p class="lead" style="margin-top:10px">12 questions from all five rooms, in a mixed order. Get 10 or more right (80%) to win your Living Things Expert diploma.</p></div></section><section class="band"><div class="wrap" id="pane"></div></section>
+ <nav class="band walk"><div class="wrap"><a href="#">← Back to the castle</a><a href="#bigexam">Big exam: 30 questions →</a></div></nav>`;
  const el=$('#pane');
  const intro=()=>{el.innerHTML=`<div class="qz"><label for="pname" class="qq" style="display:block">What's your name?</label><input id="pname" maxlength="40" autocomplete="off" placeholder="Write your name"><p><button class="btn big" id="go">Start the exam 🏁</button></p></div>`;
  const inp=$('#pname',el);inp.value=P.name||'';$('#go',el).onclick=()=>{P.name=inp.value.trim();save();go()};inp.onkeydown=e=>{if(e.key=='Enter')$('#go',el).click()}};
@@ -522,9 +539,89 @@ function exam(){
  intro();
 }
 
+/* ---------- big exam: 30 questions, corrected at the end ---------- */
+const BIG=[
+ ['garden',{k:'mc',q:'What are the three life processes that all living things carry out?',o:['Nutrition, sensitivity and reproduction','Nutrition, photosynthesis and reproduction','Sensitivity, energy and offspring'],a:0,src:'Nutrition, sensitivity and reproduction.'}],
+ ['garden',{k:'gap',q:'Nutrition is the process through which living things obtain ___ and energy from food.',o:['raw materials','sunlight','offspring'],a:0,src:'Nutrition is the process through which living things obtain raw materials and energy from food.'}],
+ ['garden',{k:'mc',q:'What is photosynthesis?',o:['The process through which living things produce offspring','The process through which plants make their own food using energy from sunlight','The process through which animals lay eggs'],a:1,src:'Photosynthesis is the process through which plants make their own food using energy from sunlight.'}],
+ ['garden',{k:'mc',q:'What is sensitivity?',o:['The process through which living things obtain energy from food','The process through which living things produce offspring','The process through which living things detect and respond to changes in their environment'],a:2,src:'Sensitivity is the process through which living things detect and respond to changes in their environment.'}],
+ ['garden',{k:'gap',q:'Reproduction is the process through which living things produce ___.',o:['food','offspring','energy'],a:1,src:'Reproduction is the process through which living things produce offspring. (offspring = crías)'}],
+ ['garden',{k:'sort',q:'Oviparous or viviparous? Choose for each animal.',cats:['Oviparous','Viviparous'],items:[['Chickens',0],['Dogs',1],['Turtles',0],['Horses',1]],src:'Oviparous animals lay eggs. (e.g. chickens, turtles) Viviparous animals give birth to live young. (e.g. dogs, horses)'}],
+ ['lab',{k:'gap',q:'A cell is the ___ of life. All living things are made up of cells.',o:['basic unit','biggest part','main organ'],a:0,src:'A cell is the basic unit of life. All living things are made up of cells.'}],
+ ['lab',{k:'mc',q:'What instrument do we use to observe very small cells?',o:['A telescope','A microscope','A magnet'],a:1,src:'We use a microscope.'}],
+ ['lab',{k:'mc',q:'True or false? Unicellular organisms are made up of more than one cell.',o:['True','False'],a:1,src:'Unicellular organisms are made up of only one cell. Multicellular organisms are made up of more than one cell.'}],
+ ['lab',{k:'mc',q:'What are the main parts of an animal cell?',o:['The nucleus, cytoplasm, organelles and the cell membrane','The nucleus, cell wall, chloroplasts and cytoplasm','The tissue, organ, system and organism'],a:0,src:'The main parts of an animal cell are: the nucleus, cytoplasm, organelles and the cell membrane.'}],
+ ['lab',{k:'sort',q:'Plant cell or animal cell? Choose for each sentence.',cats:['Plant cell','Animal cell'],items:[['It has a cell wall.',0],['It does not have a cell wall or chloroplasts.',1],['It can contain chloroplasts.',0],['It is usually bigger and has a more regular shape.',0]],src:'Plant cells usually are bigger and have a more regular shape. Plant cells have a cell wall and can contain chloroplasts. Animal cells do not have a cell wall or chloroplasts.'}],
+ ['lab',{k:'mc',q:'What are the three life processes of cells?',o:['Nutrition, sensitivity and reproduction','Nucleus, cytoplasm and membrane','Photosynthesis, nutrition and growth'],a:0,src:'The three life processes of cells are nutrition, sensitivity and reproduction.'}],
+ ['tower',{k:'order',q:'Put the five levels of organisation in order, from the simplest to the most complex.',items:['Cell','Tissue','Organ','System','Organism'],src:'The five levels are: cell → tissue → organ → system → organism.'}],
+ ['tower',{k:'gap',q:'A tissue is a group of similar ___ with the same function.',o:['organs','cells','systems'],a:1,src:'A tissue is a group of similar cells with the same function.'}],
+ ['tower',{k:'mc',q:'What is an organ?',o:['A group of similar cells with the same function','A group of various tissues that work together to perform a common function','The basic unit of life'],a:1,src:'An organ is a group of various tissues that work together to perform a common function.'}],
+ ['tower',{k:'gap',q:'A system is made up of several ___ that work together to perform a common function.',o:['organs','cells','organisms'],a:0,src:'A system is made up of several organs that work together to perform a common function.'}],
+ ['tower',{k:'order',q:'Put the muscular system example in order.',items:['Muscle cell','Muscle tissue','Muscle (organ)','Muscular system','Human (organism)'],src:'Muscle cell → muscle tissue → muscle (organ) → muscular system → human (organism).'}],
+ ['tower',{k:'mc',q:'True or false? The organism is the simplest level of organisation.',o:['True','False'],a:1,src:'The five levels are: cell → tissue → organ → system → organism.'}],
+ ['kingdoms',{k:'mc',q:'What are the five kingdoms of living things?',o:['Animals, plants, fungi, protoctists and bacteria','Animals, plants, cells, tissues and organs','Animals, plants, mushrooms, algae and yeast'],a:0,src:'The five kingdoms are: animals, plants, fungi, protoctists and bacteria.'}],
+ ['kingdoms',{k:'sort',q:'Autotroph or heterotroph? Choose for each kingdom.',cats:['Autotrophs','Heterotrophs'],items:[['Animals',1],['Plants',0],['Fungi',1]],src:'Animals are heterotrophs: they feed on other living things. Plants are autotrophs: they make their own food through photosynthesis. Fungi are heterotrophs.'}],
+ ['kingdoms',{k:'mc',q:'Which are three examples of fungi?',o:['Mushrooms, mould and yeast','Mushrooms, algae and bacteria','Yeast, protozoa and plants'],a:0,src:'Examples: mushrooms, mould and yeast.'}],
+ ['kingdoms',{k:'mc',q:'Which kingdom is unicellular, very small and simple, and can live in almost all environments?',o:['Fungi','Plants','Bacteria'],a:2,src:'Bacteria are unicellular. They are very small and simple living things. They can be autotrophs or heterotrophs. They can live in almost all environments.'}],
+ ['kingdoms',{k:'sort',q:'Protozoa or algae? Choose for each sentence.',cats:['Protozoa','Algae'],items:[['They feed on other living things.',0],['They make their own food.',1],['They can be unicellular or multicellular.',1],['They are unicellular and aquatic.',0]],src:'Protozoa are unicellular and aquatic. They feed on other living things. Algae can be unicellular or multicellular. They are aquatic and make their own food.'}],
+ ['kingdoms',{k:'mc',q:'True or false? Plants can move about.',o:['True','False'],a:1,src:'Plants are multicellular. They are autotrophs. They cannot move about. They respond to changes in their environment.'}],
+ ['scientist',{k:'mc',q:'Why are plants green?',o:['Because they have a cell wall','Because they have chloroplasts','Because they live in the sun'],a:1,src:'Because they have chloroplasts.'}],
+ ['scientist',{k:'mc',q:'A bear eats fish, meat and plants. What type of animal is it?',o:['A herbivore','A carnivore','An omnivore'],a:2,src:'It\'s an omnivore because it eats both plants and animals.'}],
+ ['scientist',{k:'mc',q:'A Venus flytrap closes its leaves when a fly lands on them. Which life process is it carrying out?',o:['Sensitivity and nutrition','Reproduction','Photosynthesis only'],a:0,src:'Sensitivity and nutrition.'}],
+ ['scientist',{k:'mc',q:'A cell divides into two new cells. Which life process is it carrying out?',o:['Nutrition','Sensitivity','Reproduction'],a:2,src:'Reproduction.'}],
+ ['scientist',{k:'mc',q:'A cell has a cell wall and chloroplasts. Is it an animal or a plant cell?',o:['An animal cell','A plant cell'],a:1,src:'It\'s a plant cell.'}],
+ ['scientist',{k:'mc',q:'Is an elephant bigger than a mouse because it has more cells or because its cells are bigger?',o:['Because it has got more cells','Because its cells are bigger'],a:0,src:'Because it has got more cells.'}]
+].map(([id,x])=>({...x,from:ROOMS.find(r=>r.id==id)}));
+
+function bigExam(){
+ setColor({color:'#7048e8',soft:['#f3f0ff','#241b44']});$('#topTitle').textContent='Big exam';
+ app.innerHTML=`<section class="band roomhead"><div class="wrap"><span class="pill" style="background:var(--c);color:#fff">The last door</span><h1 style="margin-top:10px">Big exam · 30 questions</h1><p class="lead" style="margin-top:10px">Six questions from each room, in a mixed order. Just like a real exam, you will only see your mark and the corrections at the end. Get 24 or more right (80%) to win your diploma.</p></div></section><section class="band"><div class="wrap" id="pane"></div></section>
+ <nav class="band walk"><div class="wrap"><a href="#exam">← Final exam (12 questions)</a><a href="#">Back to the castle 🏰</a></div></nav>`;
+ const el=$('#pane');
+ const intro=()=>{el.innerHTML=`<div class="qz"><label for="pname" class="qq" style="display:block">What's your name?</label><input id="pname" maxlength="40" autocomplete="off" placeholder="Write your name"><p><button class="btn big" id="go">Start the big exam 🏁</button></p></div>`;
+  const inp=$('#pname',el);inp.value=P.name||'';$('#go',el).onclick=()=>{P.name=inp.value.trim();save();run()};inp.onkeydown=e=>{if(e.key=='Enter')$('#go',el).click()}};
+ const run=()=>{const Q=shuf(BIG),ans=[];let i=0;
+  const draw=()=>{if(i>=Q.length)return finish(Q,ans);const x=Q[i];let cur=null;
+   el.innerHTML=`<h2>Question ${i+1} of ${Q.length}</h2><div class="qz"><div class="prog">${Q.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div>
+   <span class="pill from" style="background:${x.from.color}">Room ${x.from.n} · ${x.from.name}</span>
+   <div class="qq">${x.k=='gap'?x.q.replace('___','<span class="gap">?</span>'):x.q}</div><div id="body"></div>
+   <p><button class="btn big" id="nx" disabled>${i+1<Q.length?'Next question →':'Finish the exam ✅'}</button></p></div>`;
+   const body=$('#body',el),nx=$('#nx',el);nx.onclick=()=>{ans[i]=cur;i++;draw();window.scrollTo(0,$('#pane').offsetTop-80)};
+   if(x.k=='sort'){const ch={};body.innerHTML=`<div class="sort">${x.items.map(([n],k)=>`<div class="it" data-k="${k}"><b>${n}</b>${x.cats.map((c,j)=>`<button data-j="${j}">${c}</button>`).join('')}</div>`).join('')}</div>`;
+    body.querySelectorAll('.it').forEach(it=>it.querySelectorAll('button').forEach(bt=>bt.onclick=()=>{ch[it.dataset.k]=+bt.dataset.j;it.querySelectorAll('button').forEach(z=>z.classList.toggle('sel',z==bt));if(Object.keys(ch).length==x.items.length){cur={...ch};nx.disabled=false}}));}
+   else if(x.k=='order'){const mix=shuf(x.items.map((_,k)=>k));let got=[];
+    const paint=()=>{body.innerHTML=`<p class="hint">Tap the words in the right order.</p><ol class="line">${got.map(k=>`<li>${x.items[k]}</li>`).join('')||'<li class="empty">…</li>'}</ol>
+    <div class="chips">${mix.map(k=>`<button class="chip" data-k="${k}" ${got.includes(k)?'disabled':''}>${x.items[k]}</button>`).join('')}</div>
+    <p><button class="btn ghost" id="undo" ${got.length?'':'disabled'}>↩ Undo</button></p>`;
+    body.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{got.push(+c.dataset.k);paint()});$('#undo',el).onclick=()=>{got.pop();paint()};
+    cur=got.length==x.items.length?[...got]:null;nx.disabled=!cur};paint();}
+   else{const ord=x.o.length==2?[0,1]:shuf(x.o.map((_,k)=>k));body.innerHTML=`<div class="opts">${ord.map(k=>`<button class="opt" data-k="${k}" aria-pressed="false">${x.o[k]}</button>`).join('')}</div>`;
+    body.querySelectorAll('.opt').forEach(bt=>bt.onclick=()=>{cur=+bt.dataset.k;body.querySelectorAll('.opt').forEach(z=>{z.classList.toggle('sel',z==bt);z.setAttribute('aria-pressed',z==bt)});if(x.k=='gap')$('.gap',el).textContent=x.o[cur];nx.disabled=false});}
+  };draw()};
+ const right=(x,a)=>x.k=='sort'?x.items.every(([,c],k)=>a[k]===c):x.k=='order'?a.every((k,p)=>k==p):a===x.a;
+ const say=(x,a)=>x.k=='sort'?x.items.map(([n],k)=>`${n} → <b>${x.cats[a[k]]}</b>`).join('<br>'):x.k=='order'?a.map(k=>x.items[k]).join(' → '):x.o[a];
+ const good=x=>x.k=='sort'?x.items.map(([n,c])=>`${n} → <b>${x.cats[c]}</b>`).join('<br>'):x.k=='order'?x.items.join(' → '):x.o[x.a];
+ const finish=(Q,ans)=>{const ok=Q.map((x,k)=>right(x,ans[k])),score=ok.filter(Boolean).length,n=Q.length,pct=Math.round(score/n*100),mark=(score/n*10).toFixed(1).replace('.0','');
+  if(pct>(P.big||0)){P.big=pct;save()}
+  const pass=score>=24,date=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  const per=ROOMS.map(r=>{const t=Q.map((x,k)=>x.from==r?ok[k]:null).filter(v=>v!==null);return `<a class="rs" href="#${r.id}" style="--rc:${r.color}"><b>Room ${r.n}</b><span>${t.filter(Boolean).length} / ${t.length}</span></a>`}).join('');
+  el.innerHTML=(pass?`<div class="diploma"><div class="seal" aria-hidden="true">🏆</div><p class="dk">Diploma · Big exam</p><h2>Living Things Master</h2><p>This diploma is awarded to</p><p class="who" id="who"></p><p>for answering the big exam of the Living Things Castle<br>with <b>${score} / ${n}</b> correct answers (mark: <b>${mark} / 10</b>).</p><p class="dt">${date}</p></div>`
+   :`<div class="qz result" style="margin:0 auto"><div class="stars">📚</div><h2>${score} / ${n}</h2><p>Your mark: <b>${mark} / 10</b>. You need 24 right answers to win the diploma. Read the corrections below, visit the rooms with more mistakes and try again!</p></div>`)+
+   `<h2 style="margin-top:32px">Results by room</h2><div class="rsum">${per}</div>
+   <h2 style="margin-top:32px">Corrections</h2><p class="lead">Every question with your answer and the right answer from your worksheet.</p>
+   <ol class="review">${Q.map((x,k)=>`<li class="${ok[k]?'ok':'no'}"><div class="rh2"><span class="mk">${ok[k]?'✅':'❌'}</span><span class="pill" style="background:${x.from.color};color:#fff">Room ${x.from.n}</span></div>
+   <p class="rq">${x.q.replace('___','_____')}</p>
+   ${ok[k]?`<p><span class="lb">Your answer:</span> ${say(x,ans[k])}</p>`:`<p class="yours"><span class="lb">Your answer:</span> ${say(x,ans[k])}</p><p class="corr"><span class="lb">Right answer:</span> ${good(x)}</p>`}
+   <p class="src">📄 <i>${x.src}</i></p>${ok[k]?'':`<a class="go" href="#${x.from.id}">Review in Room ${x.from.n}: ${x.from.name} →</a>`}</li>`).join('')}</ol>
+   <p style="text-align:center"><button class="btn big" id="again">Take the big exam again</button> <a class="btn big ghost" href="#">Back to the castle</a></p>`;
+  if(pass)$('#who',el).textContent=P.name||'a brilliant scientist';
+  $('#again',el).onclick=()=>{intro();window.scrollTo(0,0)};window.scrollTo(0,0)};
+ intro();
+}
+
 function updTop(){$('#topStars').textContent='⭐ '+stars()+' / 15'}
 function route(){const id=location.hash.slice(1),r=ROOMS.find(x=>x.id==id);
- if(id=='exam')exam();else if(r){tab='explore';room(r);if(pend){const q=pend;pend=null;setTimeout(()=>focusQ(q),60)}}else home();
+ if(id=='exam')exam();else if(id=='bigexam')bigExam();else if(r){tab='explore';room(r);if(pend){const q=pend;pend=null;setTimeout(()=>focusQ(q),60)}}else home();
  updTop();if(!pend)window.scrollTo(0,0)}
 $('#homeBtn').onclick=()=>{if(location.hash.length>1)location.hash='';else route()};
 addEventListener('hashchange',route);
